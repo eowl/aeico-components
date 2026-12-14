@@ -45,6 +45,23 @@ describe('TextInput', () => {
     })
   })
 
+  describe('box-sizing', () => {
+    it('resolves border-box for the input container inside shadow DOM', async () => {
+      const el = await mount<TextInput>(`<${TAG_NAME} clearable></${TAG_NAME}>`)
+      await updated()
+      const container = el.shadowRoot!.querySelector<HTMLElement>('.input-container')!
+      expect(getComputedStyle(container).boxSizing).to.equal('border-box')
+    })
+
+    it('does not overflow the host when end icons are present', async () => {
+      const el = await mount<TextInput>(`<${TAG_NAME} clearable size="sm" placeholder="Filter"></${TAG_NAME}>`)
+      await updated()
+      const container = el.shadowRoot!.querySelector<HTMLElement>('.input-container')!
+      expect(container.getBoundingClientRect().width)
+        .to.be.at.most(el.getBoundingClientRect().width + 0.5)
+    })
+  })
+
   describe('CSS ?inline import (styleStore integration)', () => {
     it('has at least one adopted stylesheet after connecting to DOM', async () => {
       const el = await mount<TextInput>(`<${TAG_NAME}></${TAG_NAME}>`)
