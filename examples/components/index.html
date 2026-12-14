@@ -212,7 +212,7 @@
       style.textContent = 'ae-navbar[sticky] { display: none !important; }';
       frame.contentDocument.head.appendChild(style);
       // Sync current theme
-      const isDark = document.documentElement.hasAttribute('theme');
+      const isDark = document.documentElement.hasAttribute('color-mode');
       frame.contentWindow?.postMessage({ type: 'aeico-theme', dark: isDark }, '*');
       // Sync current language
       const lang = window.__aeicoLang;

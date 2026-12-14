@@ -318,24 +318,40 @@ events.forEach(eventName => {
 
 // --- Theme switching ---
 
-let isDark = false
+let isDark = localStorage.getItem('aeico-demo-theme') === 'dark'
 
-function applyTheme() {
+function applyTheme(silent = false) {
   const btn = document.getElementById('theme-toggle')
   if (isDark) {
-    document.documentElement.setAttribute('theme', 'dark')
+    document.documentElement.setAttribute('color-mode', 'dark')
     if (btn) btn.textContent = '☀️ Light'
   } else {
-    document.documentElement.removeAttribute('theme')
+    document.documentElement.removeAttribute('color-mode')
     if (btn) btn.textContent = '🌙 Dark'
   }
-  appendLog(`theme - ${isDark ? 'dark' : 'light'}`)
+  if (!silent) appendLog(`theme - ${isDark ? 'dark' : 'light'}`)
+  // Sync theme to embedded iframe (when acting as shell)
+  const frame = document.getElementById('content-frame') as HTMLIFrameElement | null
+  frame?.contentWindow?.postMessage({ type: 'aeico-theme', dark: isDark }, '*')
 }
 
 document.getElementById('theme-toggle')?.addEventListener('click', () => {
   isDark = !isDark
+  localStorage.setItem('aeico-demo-theme', isDark ? 'dark' : 'light')
   applyTheme()
 })
+
+// Sync theme from embedded iframe (when running standalone)
+window.addEventListener('message', (e: MessageEvent) => {
+  if (e.data?.type === 'aeico-theme') {
+    isDark = Boolean(e.data.dark)
+    localStorage.setItem('aeico-demo-theme', isDark ? 'dark' : 'light')
+    applyTheme(true)
+  }
+})
+
+// Apply persisted theme on startup (silent - no event log entry)
+if (isDark) applyTheme(true)
 
 // --- Radius switching ---
 

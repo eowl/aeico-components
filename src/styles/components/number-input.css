@@ -143,6 +143,7 @@ input:disabled {
   justify-content: center;
   width: 2.081em;
   height: 2.081em;
+  box-sizing: border-box;
   align-self: center;
   flex: none;
   padding: 0;

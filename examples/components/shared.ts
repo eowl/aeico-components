@@ -207,10 +207,10 @@ let isDark = localStorage.getItem('aeico-demo-theme') === 'dark'
 function applyTheme(silent = false) {
   const btn = document.getElementById('theme-toggle')
   if (isDark) {
-    document.documentElement.setAttribute('theme', 'dark')
+    document.documentElement.setAttribute('color-mode', 'dark')
     if (btn) btn.textContent = '☀️ Light'
   } else {
-    document.documentElement.removeAttribute('theme')
+    document.documentElement.removeAttribute('color-mode')
     if (btn) btn.textContent = '🌙 Dark'
   }
   if (!silent) appendLog(`theme - ${isDark ? 'dark' : 'light'}`)

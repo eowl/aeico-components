@@ -19,6 +19,7 @@ button {
   flex-shrink: 0;
   width:  2.286em;
   height: 2.286em;
+  box-sizing: border-box;
   --ib-icon-size: 1.286em;
   background:  var(--ae-color-solid);
   border: 1px solid var(--ae-color-border);

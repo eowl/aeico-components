@@ -23,6 +23,7 @@ button {
   border-radius: var(--ae-border-radius, var(--ae-radius-sm));
   height: 2.286em;
   width: 2.286em;
+  box-sizing: border-box;
   min-width: unset;
 
   background:  var(--ae-color-solid);
