@@ -8,12 +8,12 @@
   --rg-height:       2.286em;
   --rg-padding:      0.429em 1.071em;
   --rg-min-width:    4.571em;
-  --rg-radius:       4px;
+  --rg-radius:       var(--ae-border-radius, var(--ae-radius-sm));
   --rg-font-weight:  400;
 }
 
-:host([size="xs"]) { --rg-radius: 3px; }
-:host([size="sm"]) { --rg-radius: 3px; }
+:host([size="xs"]) { --rg-radius: var(--ae-border-radius, var(--ae-radius-xs)); }
+:host([size="sm"]) { --rg-radius: var(--ae-border-radius, var(--ae-radius-xs)); }
 
 .rg-container {
   display: inline-flex;
@@ -91,7 +91,8 @@ slot[name='reset'] {
   user-select: none;
   transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
   outline: none;
-  border-radius: var(--rg-radius);
+  border-radius: var(--_rg-r-tl, var(--rg-radius)) var(--_rg-r-tr, var(--rg-radius))
+                 var(--_rg-r-br, var(--rg-radius)) var(--_rg-r-bl, var(--rg-radius));
 
   background:   var(--ae-surface-base);
   border:       1px solid var(--ae-color-gray-light);
@@ -187,16 +188,18 @@ slot[name='reset'] {
 }
 
 :host([mode="button-group"]) .rg-btn.first {
-  border-radius: var(--rg-radius) 0 0 var(--rg-radius);
+  --_rg-r-tr: 0;
+  --_rg-r-br: 0;
 }
 :host([mode="button-group"]) .rg-btn.inner {
-  border-radius: var(--ae-radius-square);
+  --_rg-r-tl: 0;
+  --_rg-r-tr: 0;
+  --_rg-r-br: 0;
+  --_rg-r-bl: 0;
 }
 :host([mode="button-group"]) .rg-btn.last {
-  border-radius: 0 var(--rg-radius) var(--rg-radius) 0;
-}
-:host([mode="button-group"]) .rg-btn.only {
-  border-radius: var(--rg-radius);
+  --_rg-r-tl: 0;
+  --_rg-r-bl: 0;
 }
 
 :host([mode="button-group"]) .rg-btn:hover:not(:disabled),
