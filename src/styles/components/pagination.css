@@ -19,6 +19,7 @@ button {
   min-width: 2em;
   height: 2em;
   padding: 0 0.5em;
+  box-sizing: border-box;
   font-family: inherit;
   font-size: inherit;
   line-height: 1;
@@ -70,6 +71,7 @@ button.nav-btn {
   min-width: 2em;
   width: 2em;
   padding: 0;
+  box-sizing: border-box;
 }
 
 [part="ellipsis"] {
@@ -78,6 +80,7 @@ button.nav-btn {
   justify-content: center;
   min-width: 2em;
   height: 2em;
+  box-sizing: border-box;
   color: var(--ae-color-text-muted);
   user-select: none;
   letter-spacing: 0.1em;
@@ -88,6 +91,7 @@ input[part="page-input"] {
   width: 3em;
   height: 2em;
   padding: 0 0.4em;
+  box-sizing: border-box;
   text-align: center;
   border: 1px solid var(--ae-border-subtle);
   border-radius: var(--ae-border-radius, var(--ae-border-radius));

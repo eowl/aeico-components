@@ -218,7 +218,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .range-container .action-controls {
-  /* Override the shared negative margin from field-label.css: keep a constant gap */
   margin-left: var(--range-field-gap, 6px);
   display: flex;
   align-self: center;
@@ -235,10 +234,10 @@ input[type="range"]::-moz-range-thumb {
   font-size: 12px;
   width: 20px;
   height: 20px;
+  box-sizing: border-box;
 }
 
 .range-container:has(.value-input) .action-controls {
-  /* Pull into the container gap + overlap the number input's right border for a seamless join */
   margin-left: calc(-1 * var(--range-field-gap, 6px) - 1px);
   border-radius: 0 var(--ae-radius-sm) var(--ae-radius-sm) 0;
 }

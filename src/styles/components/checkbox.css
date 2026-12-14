@@ -26,6 +26,7 @@
 .field-input {
   width: var(--checkbox-size);
   height: var(--checkbox-size);
+  box-sizing: border-box;
   cursor: pointer;
   border: var(--checkbox-border-width) solid var(--checkbox-border-color);
   border-radius: var(--ae-border-radius, var(--ae-radius-xs));
