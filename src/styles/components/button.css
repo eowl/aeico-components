@@ -23,7 +23,7 @@ a {
   line-height: 1.5;
   border-radius: var(--ae-border-radius, var(--_btn-r-tl, var(--ae-radius-sm)) var(--_btn-r-tr, var(--ae-radius-sm)) var(--_btn-r-br, var(--ae-radius-sm)) var(--_btn-r-bl, var(--ae-radius-sm)));
   min-width: 4.571em;
-  height: 2.286em;
+  height: var(--ae-control-height, var(--ae-control-height-md));
   width: 100%;
   box-sizing: border-box;
 
@@ -32,7 +32,6 @@ a {
   color:        var(--ae-color-on-solid);
 }
 
-/* Anchors do not inherit the button reset, so remove the default underline */
 a {
   text-decoration: none;
 }
@@ -155,8 +154,8 @@ a[aria-disabled='true'] {
 :host([icon-only]) a {
   padding:   0;
   min-width: auto;
-  width:     2.286em;
-  height:    2.286em;
+  width:     var(--ae-control-height, var(--ae-control-height-md));
+  height:    var(--ae-control-height, var(--ae-control-height-md));
   line-height: 1;
 }
 
@@ -169,26 +168,6 @@ a[aria-disabled='true'] {
   background:   var(--ae-color-solid-active);
   border-color: var(--ae-color-border-hover);
   color:        var(--ae-color-on-solid-hover, var(--ae-color-on-solid));
-}
-
-.btn-icon {
-  padding: 0;
-  min-width: auto;
-  width: 2.286em;
-  height: 2.286em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--ae-radius-sm);
-}
-
-.btn-icon.btn-lg {
-  width: 2.857em;
-  height: 2.857em;
-}
-
-.btn-circle {
-  border-radius: var(--ae-radius-circle);
 }
 
 :host([block]) {

@@ -17,8 +17,8 @@ button {
   outline: none;
   user-select: none;
   flex-shrink: 0;
-  width:  2.286em;
-  height: 2.286em;
+  width:  var(--ae-control-height, var(--ae-control-height-md));
+  height: var(--ae-control-height, var(--ae-control-height-md));
   box-sizing: border-box;
   --ib-icon-size: 1.286em;
   background:  var(--ae-color-solid);

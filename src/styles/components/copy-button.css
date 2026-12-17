@@ -21,8 +21,8 @@ button {
   font-size: 1em;
   line-height: 1.5;
   border-radius: var(--ae-border-radius, var(--ae-radius-sm));
-  height: 2.286em;
-  width: 2.286em;
+  height: var(--ae-control-height, var(--ae-control-height-md));
+  width: var(--ae-control-height, var(--ae-control-height-md));
   box-sizing: border-box;
   min-width: unset;
 
@@ -47,10 +47,8 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Hide the fallback-text slot */
 slot { display: none; }
 
-/* Icon visibility */
 .icon-copy,
 .icon-check {
   position: absolute;
@@ -67,7 +65,6 @@ slot { display: none; }
 :host([copied]) .icon-copy  { opacity: 0; transform: scale(0.6); }
 :host([copied]) .icon-check { opacity: 1; transform: scale(1); }
 
-/* Variants */
 :host([variant="outlined"]) button {
   background: transparent;
   border-color: var(--ae-color-border);
