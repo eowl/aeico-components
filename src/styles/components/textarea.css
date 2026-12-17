@@ -25,6 +25,7 @@ textarea {
   font-size: var(--textarea-font-size);
   font-family: inherit;
   line-height: 1.5;
+  min-height: var(--ae-control-height, var(--ae-control-height-md));
   padding: var(--textarea-padding);
   border: var(--textarea-border-width) solid var(--ae-border-subtle);
   border-radius: var(--ae-border-radius, var(--ae-radius-xs));
@@ -55,7 +56,6 @@ textarea:disabled {
   resize: none;
 }
 
-/* Error state */
 :host([error]) textarea {
   border-color: var(--field-error-color, var(--ae-red));
 }
