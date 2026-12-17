@@ -5,3 +5,10 @@
 :host([size="xl"]) { font-size: var(--ae-size-xl); }
 :host([size="3xs"]) { font-size: var(--ae-size-3xs); }
 :host([size="2xs"]) { font-size: var(--ae-size-2xs); }
+
+:host([size="3xs"]) { --ae-control-height: var(--ae-control-height-3xs); }
+:host([size="2xs"]) { --ae-control-height: var(--ae-control-height-2xs); }
+:host([size="xs"])  { --ae-control-height: var(--ae-control-height-xs); }
+:host([size="sm"])  { --ae-control-height: var(--ae-control-height-sm); }
+:host([size="md"])  { --ae-control-height: var(--ae-control-height-md); }
+:host([size="lg"])  { --ae-control-height: var(--ae-control-height-lg); }
