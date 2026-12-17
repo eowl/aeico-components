@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){if(localStorage.getItem("aeico-demo-theme")==="dark")document.documentElement.setAttribute("color-mode","dark")})()</script>
+  <title>Size Control - Aeico Components</title>
+  <link rel="stylesheet" href="../demo.css">
+  <script type="module" src="../shared.ts"></script>
+  <style>
+    .size-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .size-row > * {
+      flex-shrink: 0;
+    }
+    .size-row ae-text-input,
+    .size-row ae-number-input,
+    .size-row ae-select,
+    .size-row ae-slider {
+      flex: 1;
+      min-width: 120px;
+    }
+    .size-compare {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px dashed var(--ae-gray-400);
+      padding: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <div class="section">
+      <h2>Size Control</h2>
+      <span class="tag">Cross-component size alignment</span>
+      <p>
+        All control-style components share the same height per size
+        (<code>--ae-control-height-*</code>, 4px grid: sm=32, md=36, lg=40),
+        so inputs, buttons, sliders, etc. align when combined in a form row.
+      </p>
+
+      <div class="demo-group">
+        <label>size="sm" (32px)</label>
+        <div class="size-row" style="font-size: var(--ae-size-s);">
+          <ae-button size="sm" color="primary">Button</ae-button>
+          <ae-radio-group size="sm" mode="button-group" value="a">
+            <ae-radio value="a">A</ae-radio>
+            <ae-radio value="b">B</ae-radio>
+          </ae-radio-group>
+          <ae-text-input size="sm" placeholder="Text"></ae-text-input>
+          <ae-number-input size="sm" placeholder="Number"></ae-number-input>
+          <ae-select size="sm" placeholder="Select"></ae-select>
+          <ae-slider size="sm" value="40"></ae-slider>
+          <ae-dropdown-button size="sm">
+            <span slot="label">Dropdown</span>
+            <ae-dropdown-item value="1">Item 1</ae-dropdown-item>
+          </ae-dropdown-button>
+          <ae-copy-button size="sm" text="Copy me"></ae-copy-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <label>size="md" (36px, default)</label>
+        <div class="size-row">
+          <ae-button color="primary">Button</ae-button>
+          <ae-radio-group mode="button-group" value="a">
+            <ae-radio value="a">A</ae-radio>
+            <ae-radio value="b">B</ae-radio>
+          </ae-radio-group>
+          <ae-text-input placeholder="Text"></ae-text-input>
+          <ae-number-input placeholder="Number"></ae-number-input>
+          <ae-select placeholder="Select"></ae-select>
+          <ae-slider value="40"></ae-slider>
+          <ae-dropdown-button>
+            <span slot="label">Dropdown</span>
+            <ae-dropdown-item value="1">Item 1</ae-dropdown-item>
+          </ae-dropdown-button>
+          <ae-copy-button text="Copy me"></ae-copy-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <label>size="lg" (40px)</label>
+        <div class="size-row" style="font-size: var(--ae-size-l);">
+          <ae-button size="lg" color="primary">Button</ae-button>
+          <ae-radio-group size="lg" mode="button-group" value="a">
+            <ae-radio value="a">A</ae-radio>
+            <ae-radio value="b">B</ae-radio>
+          </ae-radio-group>
+          <ae-text-input size="lg" placeholder="Text"></ae-text-input>
+          <ae-number-input size="lg" placeholder="Number"></ae-number-input>
+          <ae-select size="lg" placeholder="Select"></ae-select>
+          <ae-slider size="lg" value="40"></ae-slider>
+          <ae-dropdown-button size="lg">
+            <span slot="label">Dropdown</span>
+            <ae-dropdown-item value="1">Item 1</ae-dropdown-item>
+          </ae-dropdown-button>
+          <ae-copy-button size="lg" text="Copy me"></ae-copy-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <label>size="xs" (28px)</label>
+        <div class="size-row" style="font-size: var(--ae-size-xs);">
+          <ae-button size="xs" color="primary">Button</ae-button>
+          <ae-radio-group size="xs" mode="button-group" value="a">
+            <ae-radio value="a">A</ae-radio>
+            <ae-radio value="b">B</ae-radio>
+          </ae-radio-group>
+          <ae-text-input size="xs" placeholder="Text"></ae-text-input>
+          <ae-select size="xs" placeholder="Select"></ae-select>
+          <ae-slider size="xs" value="40"></ae-slider>
+          <ae-dropdown-button size="xs">
+            <span slot="label">Dropdown</span>
+            <ae-dropdown-item value="1">Item 1</ae-dropdown-item>
+          </ae-dropdown-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <label>Form row: input + button mixed (md)</label>
+        <div class="size-row">
+          <ae-text-input placeholder="Email address" style="flex:1"></ae-text-input>
+          <ae-button color="primary">Subscribe</ae-button>
+          <ae-button variant="outlined">Cancel</ae-button>
+        </div>
+        <label>Form row with icon input + action (sm)</label>
+        <div class="size-row" style="font-size: var(--ae-size-s);">
+          <ae-text-input size="sm" placeholder="Search..." clearable style="flex:1">
+            <ae-icon name="search" slot="start"></ae-icon>
+          </ae-text-input>
+          <ae-button size="sm" color="primary">
+            <ae-icon name="search"></ae-icon>
+            Search
+          </ae-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <label>Height comparison (dashed box hugs each control)</label>
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+          <span class="size-compare"><ae-button>Button</ae-button></span>
+          <span class="size-compare"><ae-text-input placeholder="Input"></ae-text-input></span>
+          <span class="size-compare"><ae-select placeholder="Select"></ae-select></span>
+          <span class="size-compare"><ae-radio-group mode="button-group" value="a">
+            <ae-radio value="a">A</ae-radio>
+            <ae-radio value="b">B</ae-radio>
+          </ae-radio-group></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
