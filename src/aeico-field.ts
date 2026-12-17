@@ -7,6 +7,8 @@ import AeicoComponent from './aeico-component';
 export type FieldAction = 'clear' | 'reset' | 'change';
 export type FieldElement = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
+export type FieldSize = '3xs' | '2xs' | 'xs' | 'sm' | 'md' | 'lg';
+
 /**
  * Base class for form field components
  *
@@ -75,7 +77,7 @@ class AeicoField<TValue = string> extends AeicoComponent {
   declare resetTitle?: string;
   declare clearable?: boolean;
   declare clearTitle?: string;
-  declare size?: string;
+  declare size?: FieldSize;
   declare disabled?: boolean;
   declare label?: string;
   declare labelPlacement?: 'top' | 'left';

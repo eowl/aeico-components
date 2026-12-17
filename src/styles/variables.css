@@ -276,6 +276,36 @@
   --ae-size-3xs:   round(calc(var(--ae-size-2xs) / 1.125), 1px);         /* 10px */
 }
 
+/**
+ * Control height tokens - fixed heights (4px grid) for control-style components
+ * (button, button-group, radio-group mode=button-group, icon-button, copy-button,
+ * text-input, number-input, select, textarea, slider, dropdown trigger).
+ *
+ * All control components share the same height per size so they align when
+ * placed side by side (e.g. an input next to a button in a form row).
+ *
+ * These are fixed rem values, independent of the component's font-size:
+ * the `size` attribute is the single source of truth for control height.
+ */
+:root,
+:host {
+  --ae-control-height-3xs: 1.25rem;  /* 20px */
+  --ae-control-height-2xs: 1.5rem;   /* 24px */
+  --ae-control-height-xs:  1.75rem;  /* 28px */
+  --ae-control-height-sm:  2rem;     /* 32px */
+  --ae-control-height-md:  2.25rem;  /* 36px */
+  --ae-control-height-lg:  2.5rem;   /* 40px */
+}
+
+/**
+ * NOTE: the resolved `--ae-control-height` is mapped per size in size.css.
+ * There is intentionally no default declaration on :root/:host here, because
+ * nested shadow components that import variables.css (e.g. ae-tooltip inside
+ * ae-copy-button) would re-declare it on their own host and break inheritance.
+ * Components that use the variable provide the md default inline:
+ *   var(--ae-control-height, var(--ae-control-height-md))
+ */
+
 /* Border-radius tokens - shared across all components */
 :root,
 :host {

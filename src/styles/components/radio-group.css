@@ -5,7 +5,7 @@
   font-size: var(--ae-size-m);
 
   --rg-font-size:    1em;
-  --rg-height:       2.286em;
+  --rg-height:       var(--ae-control-height, var(--ae-control-height-md));
   --rg-padding:      0.429em 1.071em;
   --rg-min-width:    4.571em;
   --rg-radius:       var(--ae-border-radius, var(--ae-radius-sm));

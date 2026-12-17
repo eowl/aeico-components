@@ -6,7 +6,8 @@
 
   --input-field-gap: 4px;
   --input-font-size: 1em;
-  --input-padding: 0.333em 0.583em;
+  --input-padding: 0 0.583em;
+  --input-height: var(--ae-control-height, var(--ae-control-height-md));
   --input-border-width: 1px;
   --input-transition: border-color 0.12s, background 0.12s;
 }
@@ -21,6 +22,8 @@
 input {
   flex: 1;
   min-width: 0;
+  height: var(--input-height);
+  box-sizing: border-box;
   font-size: var(--input-font-size);
   line-height: 1.2;
   padding: var(--input-padding);
@@ -44,6 +47,8 @@ input::placeholder {
 }
 
 .input-container.has-end-icon {
+  height: var(--input-height);
+  box-sizing: border-box;
   border: var(--input-border-width) solid var(--ae-border-subtle);
   border-radius: var(--ae-border-radius, var(--ae-radius-xs));
   background: var(--ae-surface-base);
@@ -55,9 +60,9 @@ input::placeholder {
   border: none;
   border-radius: 0;
   background: transparent;
+  height: 100%;
   padding-left: 0;
   padding-right: 0;
-  height: auto;
 }
 
 .input-container.has-end-icon:hover:not(:focus-within) {
