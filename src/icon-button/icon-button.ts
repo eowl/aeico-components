@@ -2,12 +2,11 @@ import type { InferProps, Props } from 'aeico';
 import AeicoComponent from '../aeico-component';
 import { html } from 'aeico';
 import type { IconColor } from '../icon/defines';
-// Ensure ae-button and ae-icon are registered
 import '../button/button';
 import '../icon/icon';
 
 export type IconButtonVariant = 'filled' | 'outlined' | 'subtle' | 'text';
-export type IconButtonSize = 'xs' | 'sm' | 'md' | 'lg';
+export type IconButtonSize = '3xs' | '2xs' | 'xs' | 'sm' | 'md' | 'lg';
 
 /**
  * @deprecated Use `<ae-button>` with an `<ae-icon>` slot instead.
