@@ -4,9 +4,10 @@ import AeicoComponent from '../aeico-component';
 import styleVariables from '../styles/variables.css';
 import sizeCSS from '../styles/size.css';
 import paginationStyle from '../styles/components/pagination.css';
-import type { PaginationSize, PaginationVariant } from './defines';
+import type { PaginationSize, PaginationMode, PaginationVariant } from './defines';
 import { getInternalName } from '../utils/icon';
 import '../icon/icon';
+import '../select';
 
 type PageItem = number | 'ellipsis-start' | 'ellipsis-end';
 
@@ -20,9 +21,11 @@ type PageItem = number | 'ellipsis-start' | 'ellipsis-end';
  * @prop {number} siblingCount - Number of page buttons to show on each side of the current page. Default: 1.
  * @prop {'xs'|'sm'|'md'|'lg'} size - Size variant.
  * @prop {boolean} disabled - Disables all interactive controls.
- * @prop {boolean} simple - Simple mode: shows only prev/next buttons and a page number input.
+ * @prop {'numbers'|'input'|'simple'} mode - Middle section display mode. `numbers` (default) shows page number buttons; `input` shows a page number input with a "/ N" total label; `simple` shows only icon navigation buttons (prev/next, plus first/last with showFirstLast) with no numbers or input.
  * @prop {boolean} showFirstLast - Show dedicated first-page and last-page jump buttons.
- * @prop {'borderless'|'link'} variant - Visual variant. `borderless` removes borders; `link` renders page numbers as plain text links with no borders or backgrounds.
+ * @prop {'subtle'|'faint'|'filled'|'outlined'|'text'} variant - Visual variant. `subtle` removes borders; `faint` adds a faint tinted background; `filled` fills buttons with a tinted background; `outlined` keeps bordered buttons (default look); `text` renders page numbers as plain text links.
+ * @prop {boolean} summary - Shows a "start-end of total" range label (e.g. "11-20 of 200") before the page buttons. Based on the current page, pageSize and total.
+ * @prop {number|null} requestedPageSize - Effective page size. When the `page-size` slot has content, this mirrors the selected value (a number, or null for "all"). Otherwise it returns `pageSize`.
  *
  * @event {CustomEvent<{page: number}>} change - Fired when the page changes.
  *
@@ -30,16 +33,19 @@ type PageItem = number | 'ellipsis-start' | 'ellipsis-end';
  * @slot next - Custom content for the next-page button (default: chevron-right icon).
  * @slot first - Custom content for the first-page button (default: chevrons-left icon). Requires showFirstLast.
  * @slot last - Custom content for the last-page button (default: chevrons-right icon). Requires showFirstLast.
+ * @slot page-size - Custom page-size picker (e.g. an ae-select with options like 5/10/25/All). When it has content it replaces the embedded table's pagination behavior: selecting a value updates `requestedPageSize` (null = all rows) and clamps the current page.
  *
  * @csspart root - The outer <nav> element.
+ * @csspart summary - The "start-end of total" range label (visible when summary is set).
  * @csspart prev - The previous-page button.
  * @csspart next - The next-page button.
  * @csspart first - The first-page button (visible when showFirstLast).
  * @csspart last - The last-page button (visible when showFirstLast).
  * @csspart item - A page number button.
  * @csspart ellipsis - An ellipsis span between page groups.
- * @csspart page-input - The page number input in simple mode.
- * @csspart page-total - The "/ N" label in simple mode.
+ * @csspart page-input - The page number input in `input` mode.
+ * @csspart page-total - The "/ N" label in `input` mode.
+ * @csspart page-size - The container for the `page-size` slot content (when present).
  *
  * @example
  * ```html
@@ -70,8 +76,8 @@ class Pagination extends AeicoComponent {
   @prop({ type: Boolean })
   accessor disabled: boolean = false;
 
-  @prop({ type: Boolean })
-  accessor simple: boolean = false;
+  @prop({ type: String })
+  accessor mode: PaginationMode = 'numbers';
 
   @prop({ type: Boolean })
   accessor showFirstLast: boolean = false;
@@ -79,17 +85,32 @@ class Pagination extends AeicoComponent {
   @prop({ type: String })
   accessor variant: PaginationVariant | undefined;
 
-  private _simpleInput: HTMLInputElement | null = null;
+  @prop({ type: Boolean })
+  accessor summary: boolean = false;
+
+  accessor requestedPageSize: number | null = null;
+
+  private _inputEl: HTMLInputElement | null = null;
+  private _hasPageSizePicker = false;
 
   private get _computedPageCount(): number {
+    if (this._hasPageSizePicker && this.requestedPageSize === null) return 1;
     if (this.pageCount != null) return Math.max(1, this.pageCount);
     const ps = this.pageSize > 0 ? this.pageSize : 10;
+
     return Math.max(1, Math.ceil(this.total / ps));
   }
 
   private get _currentPage(): number {
     const count = this._computedPageCount;
+
     return Math.max(1, Math.min(this.page ?? 1, count));
+  }
+
+  private get _effectivePageSize(): number | null {
+    if (this._hasPageSizePicker) return this.requestedPageSize;
+
+    return this.pageSize > 0 ? this.pageSize : null;
   }
 
   private _getPageItems(): PageItem[] {
@@ -105,29 +126,23 @@ class Pagination extends AeicoComponent {
 
     const items: PageItem[] = [];
 
-    // First page always shown
     items.push(1);
 
     if (count <= 1) return items;
 
-    // Left side
     if (showLeftEllipsis) {
       items.push('ellipsis-start');
     } else {
       for (let i = 2; i < rangeStart; i++) items.push(i);
     }
 
-    // Sibling range (bounded to 2..count-1)
     for (let i = rangeStart; i <= rangeEnd; i++) items.push(i);
 
-    // Right side
     if (showRightEllipsis) {
       items.push('ellipsis-end');
     } else {
       for (let i = rangeEnd + 1; i < count; i++) items.push(i);
     }
-
-    // Last page always shown
     items.push(count);
 
     return items;
@@ -160,7 +175,7 @@ class Pagination extends AeicoComponent {
     this._goToPage(this._computedPageCount);
   };
 
-  private _handleSimpleInputChange = (e: Event): void => {
+  private _handleInputChange = (e: Event): void => {
     const input = e.target as HTMLInputElement;
     const val = parseInt(input.value, 10);
     if (!isNaN(val)) {
@@ -171,8 +186,8 @@ class Pagination extends AeicoComponent {
   };
 
   protected onUpdated(): void {
-    if (this._simpleInput) {
-      this._simpleInput.value = String(this._currentPage);
+    if (this._inputEl) {
+      this._inputEl.value = String(this._currentPage);
     }
   }
 
@@ -202,8 +217,8 @@ class Pagination extends AeicoComponent {
     );
   }
 
-  private _renderSimpleMode(page: number, count: number, disabled: boolean): void {
-    this._simpleInput = tags.input({
+  private _renderInputMode(page: number, count: number, disabled: boolean): void {
+    this._inputEl = tags.input({
       key: 'page-input',
       part: 'page-input',
       type: 'number',
@@ -212,7 +227,7 @@ class Pagination extends AeicoComponent {
       value: String(page),
       disabled,
       'aria-label': 'Page number',
-      '@change': this._handleSimpleInputChange,
+      '@change': this._handleInputChange,
     });
     tags.span({ key: 'page-total', part: 'page-total', textContent: `/ ${count}` });
   }
@@ -244,6 +259,64 @@ class Pagination extends AeicoComponent {
     }
   }
 
+  private _renderSummary(): void {
+    if (!this.summary || this.total <= 0) return;
+    const page = this._currentPage;
+    const ps = this._effectivePageSize;
+    const end = ps === null ? this.total : Math.min(page * ps, this.total);
+    const start = ps === null ? 1 : (page - 1) * ps + 1;
+    tags.span({
+      key: 'summary',
+      part: 'summary',
+      className: 'summary',
+      'aria-live': 'polite',
+      textContent: ps === null ? `1–${this.total} of ${this.total}` : `${start}–${end} of ${this.total}`,
+    });
+  }
+
+  private _renderPageSizePicker(): void {
+    tags.span(
+      {
+        key: 'page-size',
+        part: 'page-size',
+        className: this._hasPageSizePicker ? 'page-size' : 'page-size page-size-empty',
+      },
+      () => {
+        tags.slot({ name: 'page-size', '@slotchange': this._onPageSizeSlotChange });
+      },
+    );
+  }
+
+  private _onPageSizeSlotChange = (e: Event): void => {
+    const slotEl = e.target as HTMLSlotElement;
+    const hasContent = slotEl.assignedElements({ flatten: true }).length > 0;
+    if (hasContent !== this._hasPageSizePicker) {
+      this._hasPageSizePicker = hasContent;
+      this.update();
+    }
+    if (hasContent) {
+      for (const node of slotEl.assignedElements({ flatten: true })) {
+        if (node.tagName.toLowerCase() === 'ae-select' && !(node as HTMLElement).dataset.pageSizeBound) {
+          (node as HTMLElement).dataset.pageSizeBound = 'true';
+          node.addEventListener('change', this._handlePageSizeSelectChange);
+        }
+      }
+    }
+  };
+
+  private _handlePageSizeSelectChange = (e: Event): void => {
+    const select = e.target as HTMLElement & { value?: string };
+    const raw = select.value;
+    const n = raw != null && !isNaN(Number(raw)) ? Number(raw) : null;
+    this.requestedPageSize = n;
+    const count = this._computedPageCount;
+    if (this.page > count) {
+      this.page = count;
+    }
+    this.emit('page-size-change', { detail: { pageSize: n } });
+    this.update();
+  };
+
   protected render() {
     const count = this._computedPageCount;
     const page = this._currentPage;
@@ -253,6 +326,7 @@ class Pagination extends AeicoComponent {
 
     return html(({ nav }) => {
       nav({ part: 'root', role: 'navigation', 'aria-label': 'Pagination' }, () => {
+        this._renderSummary();
         if (this.showFirstLast)
           this._renderNavBtn(
             'first',
@@ -270,8 +344,10 @@ class Pagination extends AeicoComponent {
           this._handlePrevClick,
         );
 
-        if (this.simple) {
-          this._renderSimpleMode(page, count, disabled);
+        if (this.mode === 'simple') {
+          // Simple mode: nav buttons only, no page numbers or input.
+        } else if (this.mode === 'input') {
+          this._renderInputMode(page, count, disabled);
         } else {
           this._renderPageItems(page, disabled);
         }
@@ -292,6 +368,8 @@ class Pagination extends AeicoComponent {
             disabled || isLast,
             this._handleLastClick,
           );
+
+        this._renderPageSizePicker();
       });
     });
   }

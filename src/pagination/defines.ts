@@ -1,2 +1,3 @@
 export type PaginationSize = 'xs' | 'sm' | 'md' | 'lg';
-export type PaginationVariant = 'borderless' | 'link';
+export type PaginationMode = 'numbers' | 'input' | 'simple';
+export type PaginationVariant = 'subtle' | 'faint' | 'filled' | 'outlined' | 'text';
