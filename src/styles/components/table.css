@@ -1,0 +1,162 @@
+:host {
+  display: block;
+}
+
+:host([bordered]) .table-wrap,
+:host([bordered]) .table-footer {
+  margin: 0 -16px;
+}
+
+:host([bordered]) .table-wrap:has(+ .table-footer) {
+  margin-bottom: 0;
+}
+
+:host([bordered]) .table-footer {
+  margin-bottom: -16px;
+}
+
+:host([bordered]) .table-wrap {
+  margin-top: -16px;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+/* Header bar slotted into the card header (when label or expandable is set):
+   label / user content on the left, expand button pushed to the right edge. */
+.header-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-bar .header-label {
+  font-weight: 600;
+}
+
+.header-bar [name='header'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.header-bar .expand-btn,
+.header-bar + * .expand-btn {
+  margin-left: auto;
+}
+
+.expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ae-control-height, 32px);
+  height: var(--ae-control-height, 32px);
+  padding: 0;
+  box-sizing: border-box;
+  border: none;
+  border-radius: var(--ae-border-radius, var(--ae-radius-sm));
+  background: transparent;
+  color: var(--ae-color-text-muted);
+  cursor: pointer;
+  outline: none;
+}
+
+.expand-btn:hover {
+  background: var(--ae-color-primary-bg-subtle);
+  color: var(--ae-color-text-main);
+}
+
+.expand-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--ae-focus-ring);
+}
+
+/* Dialog table: fill the dialog body, keep header sticky within scroll area. */
+ae-dialog[part='dialog'] .table-wrap {
+  max-height: 100%;
+}
+
+ae-dialog[part='dialog'] .table-footer {
+  border-top: 1px solid var(--ae-border-subtle);
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: inherit;
+  color: var(--ae-color-text-main);
+}
+
+th,
+td {
+  padding: var(--ae-table-cell-padding, 8px 12px);
+  text-align: left;
+  border-bottom: 1px solid var(--ae-border-subtle);
+}
+
+th.align-center,
+td.align-center {
+  text-align: center;
+}
+
+th.align-right,
+td.align-right {
+  text-align: right;
+}
+
+th {
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--ae-surface-base);
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+tbody tr:hover td {
+  background: var(--ae-color-primary-bg-subtle);
+}
+
+th button.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-weight: inherit;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+th button.sort-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--ae-focus-ring);
+  border-radius: var(--ae-border-radius, var(--ae-radius-sm));
+}
+
+th button.sort-btn ae-icon {
+  font-size: 0.9em;
+  color: inherit;
+}
+
+.table-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--ae-table-footer-padding, 8px 12px);
+}
+
+/* In data mode the last row's own border-bottom already separates the table
+   from the footer; only add a top border for native slot markup (no cell borders). */
+table + .table-footer,
+.table-footer.with-rule {
+  border-top: 1px solid var(--ae-border-subtle);
+}
+
+.table-footer[hidden] {
+  display: none;
+}

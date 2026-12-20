@@ -53,6 +53,7 @@ const entryPoints = {
   menu:           'src/menu/index.ts',
   'progress-bar': 'src/progress-bar/index.ts',
   pagination:     'src/pagination/index.ts',
+  table:          'src/table/index.ts',
   spinner:        'src/spinner/index.ts',
 }
 

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){if(localStorage.getItem("aeico-demo-theme")==="dark")document.documentElement.setAttribute("color-mode","dark")})()</script>
+  <title>Table - Aeico Components</title>
+  <link rel="stylesheet" href="../demo.css">
+  <script type="module" src="../shared.ts"></script>
+</head>
+<body>
+  <div class="content">
+    <div class="section">
+      <h2>Table</h2>
+      <span class="tag">&lt;ae-table&gt;</span>
+
+      <div class="demo-group">
+        <label>Basic - bordered card, sortable columns, internal pagination</label>
+        <ae-table id="basic" bordered page-size="4"></ae-table>
+      </div>
+
+      <div class="demo-group">
+        <label>External pagination - rows supplied by the caller</label>
+        <ae-table id="external" bordered pagination-mode="external" page-size="3" total="12"></ae-table>
+        <div id="external-log" style="color: var(--ae-color-text-muted); font-size: 0.85em;"></div>
+      </div>
+
+      <div class="demo-group">
+        <label>pagination-mode="none" and bordered="false"</label>
+        <ae-table id="plain" pagination-mode="none" bordered="false"></ae-table>
+      </div>
+
+      <div class="demo-group">
+        <label>Native markup via default slot</label>
+        <ae-table bordered pagination-mode="none">
+          <table>
+            <thead><tr><th>Name</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td>Alice</td><td>Admin</td></tr>
+              <tr><td>Bob</td><td>Editor</td></tr>
+            </tbody>
+          </table>
+        </ae-table>
+      </div>
+
+      <div class="demo-group">
+        <label>Card header / footer slots</label>
+        <ae-table bordered pagination-mode="none" id="slotted">
+          <div slot="header" style="font-weight: 600;">Users (2)</div>
+          <div slot="footer" style="color: var(--ae-color-text-muted); font-size: 0.85em;">Updated just now</div>
+        </ae-table>
+      </div>
+
+      <div class="demo-group">
+        <label>label prop - title text in card header</label>
+        <ae-table id="labeled" bordered page-size="4" label="Users"></ae-table>
+      </div>
+
+      <div class="demo-group">
+        <label>expandable - wide &amp; large table: many columns overflow in page view, dialog shows everything</label>
+        <ae-table id="expandable" bordered page-size="5" label="Users (48 rows x 10 columns)" expandable></ae-table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const columns = [
+      { key: 'name', label: 'Name', sortable: true },
+      { key: 'role', label: 'Role', sortable: true },
+      { key: 'age', label: 'Age', sortable: true, align: 'right' },
+    ];
+    const data = [
+      { name: 'Alice', role: 'Admin', age: 25 },
+      { name: 'Bob', role: 'Editor', age: 30 },
+      { name: 'Carol', role: 'Viewer', age: 35 },
+      { name: 'Dave', role: 'Editor', age: 28 },
+      { name: 'Eve', role: 'Admin', age: 32 },
+      { name: 'Frank', role: 'Viewer', age: 41 },
+      { name: 'Grace', role: 'Editor', age: 27 },
+    ];
+    const names = ['Alice', 'Bob', 'Carol', 'Dave', 'Eve', 'Frank', 'Grace', 'Heidi', 'Ivan', 'Judy', 'Mallory', 'Niaj'];
+
+    // Basic: full dataset, internal pagination
+    const basic = document.getElementById('basic');
+    basic.columns = columns;
+    basic.data = data;
+    basic.addEventListener('sort-change', (e) => console.log('sort-change:', e.detail));
+    basic.addEventListener('page-change', (e) => console.log('page-change:', e.detail));
+
+    // External: caller supplies rows for the requested page
+    const external = document.getElementById('external');
+    const log = document.getElementById('external-log');
+    const loadPage = (page, pageSize) => {
+      external.data = names.slice((page - 1) * pageSize, page * pageSize).map((n) => ({ name: n }));
+      log.textContent = `page-change -> page: ${page}, pageSize: ${pageSize}`;
+    };
+    external.columns = [{ key: 'name', label: 'Name' }];
+    loadPage(1, 3);
+    external.addEventListener('page-change', (e) => loadPage(e.detail.page, e.detail.pageSize));
+
+    // Plain table without card and pagination
+    const plain = document.getElementById('plain');
+    plain.columns = columns.slice(0, 2);
+    plain.data = data.slice(0, 3);
+
+    // Labeled table - title rendered in card header
+    const labeled = document.getElementById('labeled');
+    labeled.columns = columns;
+    labeled.data = data;
+
+    // Expandable table - 48 rows x 10 columns: in page view the columns overflow
+    // horizontally (horizontal scroll) and rows are paginated; the dialog shows
+    // everything with far more room.
+    const expandable = document.getElementById('expandable');
+    const firstNames = ['Alice', 'Bob', 'Carol', 'Dave', 'Eve', 'Frank', 'Grace', 'Heidi',
+      'Ivan', 'Judy', 'Mallory', 'Niaj', 'Olivia', 'Peggy', 'Rupert', 'Sybil', 'Trent',
+      'Viktor', 'Wendy', 'Xavier', 'Yvonne', 'Zelda', 'Aaron', 'Bella'];
+    const roles = ['Admin', 'Editor', 'Viewer', 'Manager'];
+    const bigColumns = [
+      { key: 'name', label: 'Name', sortable: true },
+      { key: 'role', label: 'Role', sortable: true },
+      { key: 'age', label: 'Age', sortable: true, align: 'right' },
+      { key: 'email', label: 'Email' },
+      { key: 'phone', label: 'Phone' },
+      { key: 'city', label: 'City' },
+      { key: 'country', label: 'Country' },
+      { key: 'dept', label: 'Department' },
+      { key: 'joined', label: 'Joined' },
+      { key: 'status', label: 'Status', align: 'center' },
+    ];
+    const cities = ['Berlin', 'Tokyo', 'Paris', 'Oslo', 'Madrid', 'Lima', 'Cairo', 'Sydney'];
+    const depts = ['Engineering', 'Design', 'Sales', 'Support', 'Finance'];
+    const bigData = firstNames.flatMap((name, i) => {
+      const base = {
+        name,
+        role: roles[i % roles.length],
+        age: 22 + ((i * 7) % 40),
+        email: `${name.toLowerCase()}@example.com`,
+        phone: `+49 ${100 + i} ${2000 + i * 13}`,
+        city: cities[i % cities.length],
+        country: i % 2 ? 'Germany' : 'Japan',
+        dept: depts[i % depts.length],
+        joined: `${2015 + (i % 10)}-0${(i % 9) + 1}-1${i % 10}`,
+        status: i % 3 === 0 ? 'Active' : i % 3 === 1 ? 'Away' : 'Offline',
+      };
+      return [base];
+    });
+    expandable.columns = bigColumns;
+    expandable.data = bigData;
+    expandable.addEventListener('expand', () => console.log('table expanded'));
+
+    // Slotted native markup into card + default slot
+    const slotted = document.getElementById('slotted');
+    const nativeTable = document.createElement('table');
+    nativeTable.innerHTML = '<thead><tr><th>Name</th><th>Role</th></tr></thead><tbody><tr><td>Alice</td><td>Admin</td></tr><tr><td>Bob</td><td>Editor</td></tr></tbody>';
+    slotted.appendChild(nativeTable);
+  </script>
+</body>
+</html>
