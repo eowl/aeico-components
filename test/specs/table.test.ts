@@ -16,6 +16,11 @@ const data = [
   { name: 'Bob', age: 30 },
 ]
 
+const bigData = Array.from({ length: 12 }, (_, i) => ({
+  name: `User ${i + 1}`,
+  age: 20 + i,
+}))
+
 /** Wait two frames: one for the table render, one for nested components. */
 async function settle() {
   await updated()
@@ -145,56 +150,79 @@ describe('Table', () => {
     })
   })
 
-  describe('pagination (internal)', () => {
-    it('slices data by pageSize and renders pagination', async () => {
-      const el = await mountWithData()
-      el.pageSize = 2
-      el.paginationMode = 'internal'
+  describe('pagination slot', () => {
+    /** Mounts a table with a slotted pagination (total 12, page size 5). */
+    async function mountWithSlotPagination(
+      html = `
+        <${TAG_NAME} bordered>
+          <ae-pagination slot="pagination" mode="simple" total="12" page-size="5"></ae-pagination>
+        </${TAG_NAME}>
+      `,
+    ) {
+      const el = await mount<Table>(html)
+      el.columns = columns
+      el.data = bigData
+      await settle()
+      return el
+    }
+
+    it('adopts the slotted pagination total and page size for data slicing', async () => {
+      const el = await mountWithSlotPagination()
+      expect(el.shadowRoot!.querySelectorAll('tbody tr').length).to.equal(5)
+      expect(el.shadowRoot!.querySelector('.table-footer')).to.not.be.null
+      expect(el.querySelectorAll('ae-pagination[slot="pagination"]').length).to.equal(1)
+    })
+
+    it('emits page-change and slices rows when the slotted pagination changes', async () => {
+      const el = await mountWithSlotPagination()
+      const events: CustomEvent[] = []
+      el.addEventListener('page-change', (e) => events.push(e as CustomEvent))
+      const pag = el.querySelector('ae-pagination')!
+      const next = pag.shadowRoot!.querySelector('[part="next"]') as HTMLButtonElement
+      next.click()
+      await settle()
+      expect(el.shadowRoot!.querySelectorAll('tbody tr').length).to.equal(5)
+      expect(events[0].detail).to.eql({ page: 2, pageSize: 5 })
+    })
+
+    it('uses the slotted total to compute the last page (server-side data)', async () => {
+      const el = await mountWithSlotPagination()
+      // 12 rows at 5/page -> 3 pages; the last page shows the remaining 2 rows.
+      const pag = el.querySelector('ae-pagination')!
+      const next = pag.shadowRoot!.querySelector('[part="next"]') as HTMLButtonElement
+      next.click()
+      await settle()
+      next.click()
       await settle()
       expect(el.shadowRoot!.querySelectorAll('tbody tr').length).to.equal(2)
-      expect(el.shadowRoot!.querySelector('ae-pagination')).to.not.be.null
     })
 
-    it('emits page-change when pagination changes', async () => {
-      const el = await mountWithData()
-      el.pageSize = 2
-      el.paginationMode = 'internal'
-      await settle()
-      const events: CustomEvent[] = []
-      el.addEventListener('page-change', (e) => events.push(e as CustomEvent))
-      const pag = el.shadowRoot!.querySelector('ae-pagination')!
-      const next = pag.shadowRoot!.querySelector('[part="next"]') as HTMLButtonElement
-      next.click()
-      await settle()
-      expect(events.length).to.equal(1)
-      expect(events[0].detail).to.eql({ page: 2, pageSize: 2 })
-    })
-  })
-
-  describe('pagination (external)', () => {
-    it('does not slice data; forwards page-change', async () => {
-      const el = await mount<Table>(`<ae-table pagination-mode="external"></ae-table>`)
+    it('shows all rows when the slotted pagination has no total', async () => {
+      const el = await mount<Table>(`
+        <${TAG_NAME} bordered>
+          <ae-pagination slot="pagination" mode="simple" page-size="5"></ae-pagination>
+        </${TAG_NAME}>
+      `)
       el.columns = columns
-      el.data = data
-      el.total = 50
-      el.pageSize = 10
+      el.data = data // 3 rows, no total -> page count 1 -> all rows
       await settle()
       expect(el.shadowRoot!.querySelectorAll('tbody tr').length).to.equal(3)
-      const events: CustomEvent[] = []
-      el.addEventListener('page-change', (e) => events.push(e as CustomEvent))
-      const pag = el.shadowRoot!.querySelector('ae-pagination')!
-      const next = pag.shadowRoot!.querySelector('[part="next"]') as HTMLButtonElement
-      next.click()
-      await settle()
-      expect(events[0].detail).to.eql({ page: 2, pageSize: 10 })
     })
   })
 
-  describe('pagination hidden', () => {
-    it('does not render footer in none mode', async () => {
-      const el = await mount<Table>(`<ae-table pagination-mode="none"></ae-table>`)
+  describe('no pagination', () => {
+    it('renders no footer and shows all rows without slot content', async () => {
+      const el = await mount<Table>(`<${TAG_NAME} bordered></${TAG_NAME}>`)
       el.columns = columns
-      el.data = data
+      el.data = bigData
+      await settle()
+      expect(el.shadowRoot!.querySelector('.table-footer')).to.be.null
+      expect(el.shadowRoot!.querySelector('ae-pagination')).to.be.null
+      expect(el.shadowRoot!.querySelectorAll('tbody tr').length).to.equal(bigData.length)
+    })
+
+    it('does not render a footer without data', async () => {
+      const el = await mount<Table>(`<${TAG_NAME}></${TAG_NAME}>`)
       await settle()
       expect(el.shadowRoot!.querySelector('.table-footer')).to.be.null
     })
@@ -231,7 +259,16 @@ describe('Table', () => {
   })
 
   describe('expandable', () => {
-    async function mountExpandable(html = `<${TAG_NAME} bordered expandable page-size="2" label="Users"></${TAG_NAME}>`) {
+    async function mountExpandable(
+      html = `<${TAG_NAME} bordered expandable label="Users">
+        <ae-pagination slot="pagination" mode="simple" total="3" page-size="2">
+          <ae-select slot="page-size">
+            <ae-select-option value="2">2</ae-select-option>
+            <ae-select-option value="3">3</ae-select-option>
+          </ae-select>
+        </ae-pagination>
+      </${TAG_NAME}>`,
+    ) {
       const el = await mount<Table>(html)
       el.columns = columns
       el.data = data
@@ -284,12 +321,25 @@ describe('Table', () => {
       await settle()
       const dialog = dialogOf(el)
       expect(dialog.isOpen()).to.be.true
-      // embedded table: pageSize 2 -> 2 rows; dialog: own state, default 25/page -> all 3
+      // embedded table: slotted pageSize 2 -> 2 rows; dialog: own state, default 25/page -> all 3
       expect(embeddedRows(el)).to.equal(2)
       expect(dialog.querySelectorAll('.table-wrap tbody tr').length).to.equal(data.length)
-      // dialog has its own pagination bar with a page-size picker
+      // dialog has its own pagination bar with a page-size picker (mirrors the
+      // slotted pagination which has one)
       expect(dialog.querySelector('ae-pagination')).to.not.be.null
       expect(dialog.querySelector('ae-select[slot="page-size"]')).to.not.be.null
+      dialog.close()
+      await settle()
+    })
+
+    it('dialog has no pagination when the table has no pagination slot', async () => {
+      const el = await mountExpandable(`<${TAG_NAME} bordered expandable label="Users"></${TAG_NAME}>`)
+      expandButton(el).click()
+      await settle()
+      const dialog = dialogOf(el)
+      expect(dialog.querySelector('ae-pagination')).to.be.null
+      expect(dialog.querySelector('.table-footer')).to.be.null
+      expect(dialog.querySelectorAll('.table-wrap tbody tr').length).to.equal(data.length)
       dialog.close()
       await settle()
     })
@@ -305,8 +355,6 @@ describe('Table', () => {
       select.dispatchEvent(new CustomEvent('change', { bubbles: true }))
       await settle()
       expect(dialog.querySelectorAll('.table-wrap tbody tr').length).to.equal(2)
-      const summary = dialog.querySelector('ae-pagination')!.shadowRoot!.querySelector('[part="summary"]')!
-      expect(summary.textContent).to.equal('1–2 of 3')
       dialog.close()
       await settle()
     })
@@ -326,10 +374,10 @@ describe('Table', () => {
       const el = await mountExpandable()
       expandButton(el).click()
       await settle()
-      // embedded stays on page 1 (2 rows); dialog shows all 3 rows at 25/page
+      // embedded stays on page 1 (2 rows via slotted pagination); dialog shows all 3 at 25/page
       expect(embeddedRows(el)).to.equal(2)
       const dialog = dialogOf(el)
-      expect(dialog.querySelectorAll('.table-wrap tbody tr').length).to.equal(3)
+      expect(dialog.querySelectorAll('.table-wrap tbody tr').length).to.equal(data.length)
       dialog.close()
       await settle()
     })
