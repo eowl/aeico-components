@@ -4,7 +4,7 @@ import AeicoComponent from '../aeico-component';
 import styleVariables from '../styles/variables.css';
 import sizeCSS from '../styles/size.css';
 import tableStyle from '../styles/components/table.css';
-import type { TableColumn, SortOrder, PaginationMode } from './defines';
+import type { TableColumn, SortOrder } from './defines';
 import { getInternalName } from '../utils/icon';
 import '../icon/icon';
 import '../pagination';
@@ -22,19 +22,19 @@ function toText(value: unknown): string {
 }
 
 /**
- * Table component with built-in client-side sorting and pagination (via ae-pagination).
+ * Table component with client-side sorting and slot-based pagination.
  * Supports two rendering modes: data-driven (data + columns props) and native markup
  * (default slot with plain table/tr/td elements).
+ *
+ * Pagination is provided by the user through the `pagination` slot (typically an
+ * ae-pagination). The table adopts the slotted pagination's `total` and `pageSize`,
+ * slices the sorted data accordingly, and keeps its page state internally. Without
+ * slot content no pagination footer renders and all rows are shown.
  *
  * @prop {TableColumn[]} columns - Column definitions. Required with data for headers and sorting.
  * @prop {Record<string, unknown>[]} data - Row data. When set, rows are rendered from this array.
  * @prop {string} sortField - Current sort field key.
  * @prop {'asc'|'desc'|''} sortOrder - Current sort direction. Empty string means unsorted.
- * @prop {'internal'|'external'|'none'} paginationMode - `internal` slices data by pageSize;
- * `external` renders ae-pagination and forwards page-change only; `none` hides pagination. Default: `internal`.
- * @prop {number} page - Current page number (1-indexed). Default: 1.
- * @prop {number} pageSize - Number of rows per page. Default: 10.
- * @prop {number} total - Total item count in external mode. Overrides data length.
  * @prop {boolean} bordered - When true (default) the table is wrapped in an ae-card.
  * @prop {boolean} expandable - Shows a maximize button in the card header (bordered mode)
  * that opens a near-fullscreen dialog with its own pagination bar (page-size picker,
@@ -42,13 +42,16 @@ function toText(value: unknown): string {
  * data than the embedded paginated table.
  *
  * @event {CustomEvent<TableSortDetail>} sort-change - Fired when the sort field or order changes.
- * @event {CustomEvent<TablePageDetail>} page-change - Fired when the page changes.
+ * @event {CustomEvent<TablePageDetail>} page-change - Fired when the page or page size changes
+ * (`pageSize` is null for "all"). The table keeps pagination state internally; listen to
+ * this event to refetch data in server-side scenarios (set `total` on the slotted
+ * pagination so the page count is computed from the full dataset).
  * @event {CustomEvent} expand - Fired when the expand dialog opens.
  *
- * The embedded ae-pagination uses the `subtle` variant in `simple` mode
- * (icon-only navigation buttons).
- *
  * @slot - Native table markup (used when data is not set).
+ * @slot pagination - Pagination element (e.g. an ae-pagination). Its `total`/`pageSize`
+ * drive the table's data slicing; its `change` and `page-size-change` events update the
+ * internal page state, and a `page-change` event is emitted.
  * @slot header - Content projected into the wrapped ae-card header (e.g. a toolbar). Rendered after the label text.
  * @slot footer - Content projected into the wrapped ae-card footer.
  *
@@ -57,18 +60,25 @@ function toText(value: unknown): string {
  * @csspart header-cell - A header cell.
  * @csspart cell - A body cell.
  * @csspart sort-btn - A sortable header button.
- * @csspart footer - The pagination footer bar.
- * @csspart pagination - The embedded ae-pagination element.
+ * @csspart footer - The pagination footer bar (rendered when the pagination slot has content).
  * @csspart label - The table title text rendered in the card header (when label is set).
  * @csspart expand-btn - The maximize button in the card header (when expandable).
  * @csspart dialog - The expand dialog element (when expandable).
  *
- * @example
+ * @example Client-side pagination:
  * ```html
  * <ae-table bordered
  *   .columns="${[{ key: 'name', label: 'Name', sortable: true }, { key: 'age', label: 'Age' }]}"
- *   .data="${[{ name: 'Alice', age: 30 }]}"
- *   pagination-mode="internal" page-size="10"></ae-table>
+ *   .data="${[{ name: 'Alice', age: 30 }]}">
+ *   <ae-pagination slot="pagination" total="30" page-size="10"></ae-pagination>
+ * </ae-table>
+ * ```
+ *
+ * @example Server-side pagination:
+ * ```html
+ * <ae-table .columns="${columns}" .data="${pageRows}">
+ *   <ae-pagination slot="pagination" mode="input" total="200"></ae-pagination>
+ * </ae-table>
  * ```
  */
 class Table extends AeicoComponent {
@@ -92,29 +102,54 @@ class Table extends AeicoComponent {
   @prop({ type: String })
   accessor sortOrder: SortOrder = '';
 
-  @prop({ type: String })
-  accessor paginationMode: PaginationMode = 'internal';
-
-  @prop({ type: Number })
-  accessor page: number = 1;
-
-  @prop({ type: Number })
-  accessor pageSize: number = 10;
-
-  @prop({ type: Number })
-  accessor total: number | undefined;
-
   @prop({ type: Boolean })
   accessor bordered: boolean = true;
 
+  // Pagination state is internal; exposed via the page-change event. The slotted
+  // pagination element's total/pageSize drive the data slicing.
+  private _page = 1;
+  private _pageSize: number | null = 10;
+  private _slotTotal: number | undefined;
+  private _hasSlotPagination = false;
+  private _slotObserver: MutationObserver | null = null;
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    // Slotted pagination (light DOM) bubbles its change events through the host.
+    this.addEventListener('change', this._onSlottedPaginationEvent);
+    this.addEventListener('page-size-change', this._onSlottedPaginationEvent);
+    // Detect the pagination element directly in the light DOM. Children may be
+    // parsed after connectedCallback, so watch for additions too.
+    this._slotObserver = new MutationObserver(() => this._refreshSlotPagination());
+    this._slotObserver.observe(this, { childList: true });
+    this._refreshSlotPagination();
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.removeEventListener('change', this._onSlottedPaginationEvent);
+    this.removeEventListener('page-size-change', this._onSlottedPaginationEvent);
+    this._slotObserver?.disconnect();
+    this._slotObserver = null;
+  }
+
+  private _refreshSlotPagination(): void {
+    const el = this.querySelector(':scope > [slot="pagination"]');
+    if ((el != null) !== this._hasSlotPagination) {
+      this._hasSlotPagination = el != null;
+      this.update();
+    }
+  }
+
   private get _rowCount(): number {
-    if (this.total != null) return this.total;
+    if (this._slotTotal != null) return this._slotTotal;
 
     return this.data.length;
   }
 
   private get _pageCount(): number {
-    const ps = this.pageSize > 0 ? this.pageSize : 10;
+    if (this._pageSize === null) return 1;
+    const ps = this._pageSize > 0 ? this._pageSize : 10;
 
     return Math.max(1, Math.ceil(this._rowCount / ps));
   }
@@ -137,11 +172,14 @@ class Table extends AeicoComponent {
   }
 
   private get _pagedData(): TableData[] {
-    if (this.paginationMode !== 'internal') return this._sortedData;
-    const ps = this.pageSize > 0 ? this.pageSize : 10;
-    const page = Math.max(1, Math.min(this.page || 1, this._pageCount));
+    // Without a slotted pagination there is no paging: show all rows.
+    if (!this._hasSlotPagination) return this._sortedData;
+    const ps = this._pageSize;
+    if (ps === null) return this._sortedData;
+    const effective = ps > 0 ? ps : 10;
+    const page = Math.max(1, Math.min(this._page || 1, this._pageCount));
 
-    return this._sortedData.slice((page - 1) * ps, page * ps);
+    return this._sortedData.slice((page - 1) * effective, page * effective);
   }
 
   private _pagedSlice(rows: TableData[], page: number, size: number): TableData[] {
@@ -164,12 +202,45 @@ class Table extends AeicoComponent {
     this.emit('sort-change', { detail: { field: this.sortField, order } });
   };
 
-  private _handlePaginationChange = (e: Event): void => {
-    const page = (e as CustomEvent<{ page: number }>).detail.page;
-    if (this.paginationMode === 'internal') {
-      this.page = page;
+  private _setPage(page: number): void {
+    this._page = page;
+    this.update();
+    this.emit('page-change', { detail: { page, pageSize: this._pageSize } });
+  }
+
+  private _setPageSize(size: number | null): void {
+    if (size === this._pageSize) return;
+    this._pageSize = size;
+    this._page = 1;
+    this.update();
+    this.emit('page-change', { detail: { page: 1, pageSize: size } });
+  }
+
+  private _onSlottedPaginationEvent = (e: Event): void => {
+    const target = e.target;
+    if (!(target instanceof Element) || target.getAttribute('slot') !== 'pagination') return;
+    if (e.type === 'page-size-change') {
+      this._setPageSize((e as CustomEvent<{ pageSize: number | null }>).detail.pageSize);
+    } else {
+      this._setPage((e as CustomEvent<{ page: number }>).detail.page);
     }
-    this.emit('page-change', { detail: { page, pageSize: this.pageSize } });
+  };
+
+  private _onPaginationSlotChange = (e: Event): void => {
+    const slotEl = e.target as HTMLSlotElement;
+    const assigned = slotEl.assignedElements({ flatten: true });
+    if (!assigned.length) return;
+    // Adopt the slotted pagination's total and page size so the table slicing
+    // matches the pagination UI without duplicating props on the table.
+    const pag = assigned[0] as unknown as { total?: number; pageSize?: number };
+    const total = typeof pag.total === 'number' ? pag.total : undefined;
+    const ps = typeof pag.pageSize === 'number' && pag.pageSize > 0 ? pag.pageSize : null;
+    if (total !== this._slotTotal) this._slotTotal = total;
+    if (ps !== null && ps !== this._pageSize) {
+      this._pageSize = ps;
+      this._page = 1;
+    }
+    this.update();
   };
 
   private _renderSortIcon(column: TableColumn): void {
@@ -247,21 +318,16 @@ class Table extends AeicoComponent {
     });
   }
 
-  private _renderPagination(): void {
-    if (this.paginationMode === 'none') return;
-    const className = this.data.length > 0 ? 'table-footer' : 'table-footer with-rule';
-    tags.div({ key: 'footer', part: 'footer', className }, () => {
-      tags.aePagination({
-        key: 'pagination',
-        part: 'pagination',
-        page: Math.max(1, Math.min(this.page || 1, this._pageCount)),
-        'page-size': this.pageSize,
-        total: this._rowCount,
-        variant: 'subtle',
-        mode: 'simple',
-        summary: true,
-        'show-first-last': true,
-        '@change': this._handlePaginationChange,
+  private _renderPagination(hasData: boolean): void {
+    // Footer only renders when the user provided a pagination element (detected
+    // from the light DOM, see _refreshSlotPagination); no built-in fallback.
+    if (!hasData || !this._hasSlotPagination) return;
+    const { div, slot } = tags;
+    div({ key: 'footer', part: 'footer', className: 'table-footer' }, () => {
+      slot({
+        key: 'pagination-slot',
+        name: 'pagination',
+        '@slotchange': this._onPaginationSlotChange,
       });
     });
   }
@@ -270,6 +336,10 @@ class Table extends AeicoComponent {
   private _dialogPaginationEl: HTMLElement | null = null;
   private _dialogPage = 1;
   private _dialogPageSize: number | null = 25;
+
+  /** Attributes copied from the slotted pagination to the dialog pagination so
+   * both bars look/behave the same. page/total/page-size are dialog-owned. */
+  private static _DIALOG_OWN_PAGINATION_ATTRS = new Set(['slot', 'page', 'total', 'page-size']);
 
   private _handleExpandClick = (): void => {
     const dialog = this._dialogEl;
@@ -305,9 +375,10 @@ class Table extends AeicoComponent {
         label: this.label || '',
         width: '94vw',
         height: '94vh',
+        'body-layout': 'flex-column',
       },
       () => {
-        div({ key: 'expand-wrap', className: 'table-wrap', style: { maxHeight: '100%' } }, () => {
+        div({ key: 'expand-wrap', className: 'table-wrap dialog-table-wrap' }, () => {
           table({ key: 'expand-table', part: 'table' }, () => {
             thead({ key: 'head' }, () => {
               tr({ key: 'head-row' }, () => {
@@ -325,24 +396,50 @@ class Table extends AeicoComponent {
             });
           });
         });
-        div({ key: 'expand-footer', className: 'table-footer with-rule' }, () => {
-          this._dialogPaginationEl = tags.aePagination(
-            {
+
+        if (this._hasSlotPagination) {
+          div({ key: 'expand-footer', className: 'table-footer with-rule' }, () => {
+            const slotted = this.querySelector(':scope > [slot="pagination"]');
+            const slottedPag = slotted as unknown as {
+              summary?: boolean;
+              requestedPageSize?: number | null;
+            } | null;
+            const dialogPagAttrs: Record<string, unknown> = {
               key: 'expand-pagination',
               part: 'pagination',
               page: this._dialogPage,
               total: this._sortedData.length,
-              variant: 'subtle',
-              mode: 'simple',
-              summary: true,
-              'show-first-last': true,
+              'page-size': this._dialogPageSize ?? this._sortedData.length,
+              summary: slottedPag?.summary ?? false,
               '@change': (e: Event) => {
                 if (e.target !== this._dialogPaginationEl) return;
                 this._dialogPage = (e as CustomEvent<{ page: number }>).detail.page;
                 this.update();
               },
-            },
-            () => {
+              '@page-size-change': (e: Event) => {
+                if (e.target !== this._dialogPaginationEl) return;
+                this._dialogPageSize = (e as CustomEvent<{ pageSize: number | null }>).detail.pageSize;
+                this._dialogPage = 1;
+                this.update();
+              },
+            };
+            if (slotted) {
+              for (const attr of slotted.attributes) {
+                if (!Table._DIALOG_OWN_PAGINATION_ATTRS.has(attr.name)) {
+                  dialogPagAttrs[attr.name] = attr.value;
+                }
+              }
+            }
+
+            const requested = slottedPag?.requestedPageSize;
+            if (typeof requested === 'number' && requested > 0) {
+              this._dialogPageSize = requested;
+              this._dialogPage = 1;
+            }
+            const hasPicker = !!slotted?.querySelector(':scope > [slot="page-size"]');
+            this._dialogPaginationEl = tags.aePagination(dialogPagAttrs, () => {
+              if (!hasPicker) return;
+              
               const select = document.createElement('ae-select');
               select.setAttribute('slot', 'page-size');
               select.setAttribute('value', String(this._dialogPageSize ?? 'all'));
@@ -361,9 +458,9 @@ class Table extends AeicoComponent {
               queueMicrotask(() => {
                 this._dialogPaginationEl?.appendChild(select);
               });
-            },
-          );
-        });
+            });
+          });
+        }
       },
     );
   }
@@ -398,7 +495,7 @@ class Table extends AeicoComponent {
               slot({ key: 'table-slot' });
             }
           });
-          this._renderPagination();
+          this._renderPagination(hasData);
           slot({ name: 'footer', slot: 'footer' });
         });
         this._renderExpandDialog();
@@ -410,7 +507,7 @@ class Table extends AeicoComponent {
             slot({ key: 'table-slot' });
           }
         });
-        this._renderPagination();
+        this._renderPagination(hasData);
       }
     });
   }

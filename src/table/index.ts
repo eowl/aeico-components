@@ -4,7 +4,6 @@ export type {
   TableColumn,
   TableColumnAlign,
   SortOrder,
-  PaginationMode,
   TableSortDetail,
   TablePageDetail,
 } from './defines';
