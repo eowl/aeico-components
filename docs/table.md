@@ -43,30 +43,25 @@ Set `sortable` on a column to make its header clickable. Clicking toggles `asc` 
 </ae-table>
 ```
 
-### `paginationMode` - internal (default)
+### Pagination
 
-With `data` set, the table slices rows by `pageSize` and renders an embedded ae-pagination.
+With `data` set, provide an element in the `pagination` slot (typically an ae-pagination). The table adopts the slotted pagination's `total` and `pageSize`, slices the sorted data accordingly, and keeps its page state internally. Changes are announced via `page-change`.
 
 ```html
 <ae-table
-  pagination-mode="internal"
-  page-size="10"
   .columns="${columns}"
   .data="${rows}">
+  <ae-pagination slot="pagination" total="${rows.length}" page-size="10"></ae-pagination>
 </ae-table>
 ```
 
-### `paginationMode` - external
-
-The table renders rows as-is and forwards pagination interactions via `page-change`. The caller fetches and supplies the rows for the requested page (set `total` so page count is computed from the full dataset).
+For server-side pagination, set `total` on the slotted pagination (overrides `data.length` for the page count) and refetch rows when `page-change` fires:
 
 ```html
 <ae-table
-  pagination-mode="external"
-  page-size="10"
-  total="200"
   .columns="${columns}"
   .data="${pageRows}">
+  <ae-pagination slot="pagination" mode="input" total="200"></ae-pagination>
 </ae-table>
 
 <script type="module">
@@ -78,18 +73,14 @@ The table renders rows as-is and forwards pagination interactions via `page-chan
 </script>
 ```
 
-### `paginationMode` - none
-
-```html
-<ae-table pagination-mode="none" .columns="${columns}" .data="${rows}"></ae-table>
-```
+Without `pagination` slot content, no pagination footer renders and all rows are shown.
 
 ### Native markup mode
 
-When `data` is not set, the default slot can hold plain table markup. Only styling and (external) pagination apply in this mode; built-in sorting is not available.
+When `data` is not set, the default slot can hold plain table markup. Only styling applies in this mode; built-in sorting and pagination are not available.
 
 ```html
-<ae-table bordered pagination-mode="none">
+<ae-table bordered>
   <table>
     <thead><tr><th>Name</th></tr></thead>
     <tbody><tr><td>Alice</td></tr></tbody>
@@ -133,10 +124,6 @@ By default the table is wrapped in an ae-card. Set `bordered="false"` to render 
 | `data` | `Record<string, unknown>[]` | `[]` | Row data. When non-empty, rows render from this array. |
 | `sortField` | `string` | `''` | Current sort field key. |
 | `sortOrder` | `'asc' \| 'desc' \| ''` | `''` | Current sort direction. |
-| `paginationMode` | `'internal' \| 'external' \| 'none'` | `'internal'` | `internal` slices `data` by `pageSize`; `external` forwards pagination only; `none` hides pagination. |
-| `page` | `number` | `1` | Current page number (1-indexed). |
-| `pageSize` | `number` | `10` | Rows per page (internal mode). |
-| `total` | `number` | - | Total item count (external mode). Falls back to `data.length`. |
 | `bordered` | `boolean` | `false` | Wraps the table in an ae-card. |
 | `expandable` | `boolean` | `false` | Shows a maximize button in the card header that opens a dialog with the full dataset (no pagination). |
 | `label` | `string` | - | Table title text rendered in the card header. |
@@ -147,6 +134,7 @@ By default the table is wrapped in an ae-card. Set `bordered="false"` to render 
 | Name | Description |
 |------|-------------|
 | (default) | Native table markup when `data` is not set. |
+| `pagination` | Pagination element (e.g. ae-pagination). Its `total`/`pageSize` drive the table's data slicing; its `change` and `page-size-change` events update the internal page state. |
 | `header` | Content projected into the wrapped ae-card header (requires `bordered`). |
 | `footer` | Content projected into the wrapped ae-card footer (requires `bordered`). |
 
@@ -155,7 +143,7 @@ By default the table is wrapped in an ae-card. Set `bordered="false"` to render 
 | Event | Detail | Description |
 |-------|--------|-------------|
 | `sort-change` | `{ field: string, order: 'asc' \| 'desc' \| '' }` | Fired when the sort field or order changes. |
-| `page-change` | `{ page: number, pageSize: number }` | Fired when the page changes (internal or external mode). |
+| `page-change` | `{ page: number, pageSize: number \| null }` | Fired when the page or page size changes (`pageSize` is `null` for "all"). |
 | `expand` | `{ target }` | Fired when the expand dialog opens. |
 
 ## CSS Parts
@@ -170,5 +158,4 @@ By default the table is wrapped in an ae-card. Set `bordered="false"` to render 
 | `label` | The table title text in the card header (requires `label`). |
 | `expand-btn` | The maximize button in the card header (when shown). |
 | `dialog` | The expand dialog element (requires `expandable`). |
-| `footer` | The pagination footer bar. |
-| `pagination` | The embedded ae-pagination element (subtle variant, simple mode: first/prev/next/last icon buttons). |
+| `footer` | The pagination footer bar (rendered when the `pagination` slot has content). |
