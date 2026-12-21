@@ -7,6 +7,10 @@
   margin: 0 -16px;
 }
 
+:host([bordered]) .table-wrap:not(:has(+ .table-footer)) {
+  margin-bottom: -16px;
+}
+
 :host([bordered]) .table-wrap:has(+ .table-footer) {
   margin-bottom: 0;
 }
@@ -23,8 +27,20 @@
   overflow: auto;
 }
 
-/* Header bar slotted into the card header (when label or expandable is set):
-   label / user content on the left, expand button pushed to the right edge. */
+.table-wrap {
+  max-height: var(--ae-table-max-height, 60vh);
+}
+
+.table-wrap.dialog-table-wrap {
+  max-height: var(--ae-dialog-table-max-height, calc(94vh - 140px));
+  overflow: auto;
+  margin: -20px -20px 0;
+}
+
+.table-wrap.dialog-table-wrap + .table-footer {
+  margin: 0;
+}
+
 .header-bar {
   display: flex;
   align-items: center;
@@ -68,11 +84,6 @@
 
 .expand-btn:focus-visible {
   box-shadow: 0 0 0 2px var(--ae-focus-ring);
-}
-
-/* Dialog table: fill the dialog body, keep header sticky within scroll area. */
-ae-dialog[part='dialog'] .table-wrap {
-  max-height: 100%;
 }
 
 ae-dialog[part='dialog'] .table-footer {
@@ -150,8 +161,6 @@ th button.sort-btn ae-icon {
   padding: var(--ae-table-footer-padding, 8px 12px);
 }
 
-/* In data mode the last row's own border-bottom already separates the table
-   from the footer; only add a top border for native slot markup (no cell borders). */
 table + .table-footer,
 .table-footer.with-rule {
   border-top: 1px solid var(--ae-border-subtle);
