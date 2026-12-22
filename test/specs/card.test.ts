@@ -85,32 +85,59 @@ describe('Card', () => {
     })
   })
 
-  describe('header slot', () => {
-    it('adds has-header when header slot is filled', async () => {
+  describe('header sections', () => {
+    it('adds has-header when header-start is filled', async () => {
       const el = await mount<Card>(
-        `<${TAG_NAME}><span slot="header">Title</span></${TAG_NAME}>`
+        `<${TAG_NAME}><span slot="header-start">Title</span></${TAG_NAME}>`
       )
       await updated()
       expect(el.hasAttribute('has-header')).to.be.true
     })
 
-    it('does not add has-header when no header slot content', async () => {
+    it('adds has-header when header-end is filled', async () => {
+      const el = await mount<Card>(
+        `<${TAG_NAME}><span slot="header-end">Actions</span></${TAG_NAME}>`
+      )
+      await updated()
+      expect(el.hasAttribute('has-header')).to.be.true
+    })
+
+    it('does not add has-header when no header section content', async () => {
       const el = await mount<Card>(`<${TAG_NAME}>Body</${TAG_NAME}>`)
       await updated()
       expect(el.hasAttribute('has-header')).to.be.false
     })
+
+    it('lays out header-start on the left and header-end on the right', async () => {
+      const el = await mount<Card>(
+        `<${TAG_NAME}><span slot="header-start">Title</span><span slot="header-end">Actions</span></${TAG_NAME}>`
+      )
+      await updated()
+      const header = el.shadowRoot!.querySelector('.header')!
+      const start = header.querySelector('.start')!
+      const end = header.querySelector('.end')!
+      expect(start.getBoundingClientRect().left).to.be.lessThan(end.getBoundingClientRect().left)
+    })
   })
 
-  describe('footer slot', () => {
-    it('adds has-footer when footer slot is filled', async () => {
+  describe('footer sections', () => {
+    it('adds has-footer when footer-start is filled', async () => {
       const el = await mount<Card>(
-        `<${TAG_NAME}><span slot="footer">Footer</span></${TAG_NAME}>`
+        `<${TAG_NAME}><span slot="footer-start">Footer</span></${TAG_NAME}>`
       )
       await updated()
       expect(el.hasAttribute('has-footer')).to.be.true
     })
 
-    it('does not add has-footer when no footer slot content', async () => {
+    it('adds has-footer when footer-end is filled', async () => {
+      const el = await mount<Card>(
+        `<${TAG_NAME}><span slot="footer-end">Actions</span></${TAG_NAME}>`
+      )
+      await updated()
+      expect(el.hasAttribute('has-footer')).to.be.true
+    })
+
+    it('does not add has-footer when no footer section content', async () => {
       const el = await mount<Card>(`<${TAG_NAME}>Body</${TAG_NAME}>`)
       await updated()
       expect(el.hasAttribute('has-footer')).to.be.false

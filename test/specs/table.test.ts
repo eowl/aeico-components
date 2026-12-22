@@ -21,17 +21,15 @@ const bigData = Array.from({ length: 12 }, (_, i) => ({
   age: 20 + i,
 }))
 
-/** Wait two frames: one for the table render, one for nested components. */
 async function settle() {
   await updated()
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
 }
 
-/** Mounts a bordered table with the standard columns/data applied. */
 async function mountWithData(html = `<${TAG_NAME} bordered></${TAG_NAME}>`): Promise<Table> {
   const el = await mount<Table>(html)
   el.columns = columns
-  el.data = data
+  el.rows = data
   await settle()
   return el
 }
@@ -50,8 +48,6 @@ before(async () => {
 })
 
 afterEach(() => {
-  // Close any open modal dialogs: showModal blocks the document and can hang
-  // subsequent test files.
   document.querySelectorAll('dialog[open]').forEach((d) => (d as HTMLDialogElement).close())
   unmountAll()
 })
@@ -151,7 +147,6 @@ describe('Table', () => {
   })
 
   describe('pagination slot', () => {
-    /** Mounts a table with a slotted pagination (total 12, page size 5). */
     async function mountWithSlotPagination(
       html = `
         <${TAG_NAME} bordered>
@@ -161,7 +156,7 @@ describe('Table', () => {
     ) {
       const el = await mount<Table>(html)
       el.columns = columns
-      el.data = bigData
+      el.rows = bigData
       await settle()
       return el
     }
@@ -204,7 +199,7 @@ describe('Table', () => {
         </${TAG_NAME}>
       `)
       el.columns = columns
-      el.data = data // 3 rows, no total -> page count 1 -> all rows
+      el.rows = data
       await settle()
       expect(el.shadowRoot!.querySelectorAll('tbody tr').length).to.equal(3)
     })
@@ -214,7 +209,7 @@ describe('Table', () => {
     it('renders no footer and shows all rows without slot content', async () => {
       const el = await mount<Table>(`<${TAG_NAME} bordered></${TAG_NAME}>`)
       el.columns = columns
-      el.data = bigData
+      el.rows = bigData
       await settle()
       expect(el.shadowRoot!.querySelector('.table-footer')).to.be.null
       expect(el.shadowRoot!.querySelector('ae-pagination')).to.be.null
@@ -243,13 +238,30 @@ describe('Table', () => {
       expect(label.getBoundingClientRect().height).to.be.greaterThan(0)
     })
 
-    it('header slot content renders without label', async () => {
-      const el = await mount<Table>(`<${TAG_NAME} bordered><div slot="header">Toolbar</div></${TAG_NAME}>`)
+    it('header-start slot content renders without label', async () => {
+      const el = await mount<Table>(`<${TAG_NAME} bordered><div slot="header-start">Toolbar</div></${TAG_NAME}>`)
       await settle()
       const card = el.shadowRoot!.querySelector('ae-card')!
       expect(card.hasAttribute('has-header')).to.be.true
-      const toolbar = el.querySelector('[slot="header"]')!
+      const toolbar = el.querySelector('[slot="header-start"]')!
       expect(toolbar.getBoundingClientRect().height).to.be.greaterThan(0)
+    })
+
+    it('header-end slot content renders next to user actions', async () => {
+      const el = await mount<Table>(
+        `<${TAG_NAME} bordered><button slot="header-end" id="download-btn">Download</button></${TAG_NAME}>`,
+      )
+      el.columns = columns
+      el.rows = data
+      await settle()
+      const card = el.shadowRoot!.querySelector('ae-card')!
+      expect(card.hasAttribute('has-header')).to.be.true
+      const end = card.shadowRoot!.querySelector('.header .end')!
+      const flattened = end
+        .querySelector('slot')!
+        .assignedElements({ flatten: true })
+      const ids = flattened.map((n) => (n as HTMLElement).id)
+      expect(ids).to.include('download-btn')
     })
 
     it('label prop is reflected as attribute', async () => {
@@ -258,9 +270,9 @@ describe('Table', () => {
     })
   })
 
-  describe('expandable', () => {
+  describe('expand dialog', () => {
     async function mountExpandable(
-      html = `<${TAG_NAME} bordered expandable label="Users">
+      html = `<${TAG_NAME} bordered label="Users">
         <ae-pagination slot="pagination" mode="simple" total="3" page-size="2">
           <ae-select slot="page-size">
             <ae-select-option value="2">2</ae-select-option>
@@ -271,42 +283,21 @@ describe('Table', () => {
     ) {
       const el = await mount<Table>(html)
       el.columns = columns
-      el.data = data
+      el.rows = data
       await settle()
       return el
     }
 
-    function expandButton(el: Table): HTMLButtonElement {
-      return el.shadowRoot!.querySelector('.expand-btn') as HTMLButtonElement
-    }
-
-    it('renders expand button in card header', async () => {
+    it('renders no dialog before expand() is called', async () => {
       const el = await mountExpandable()
-      expect(expandButton(el)).to.not.be.null
-      const card = el.shadowRoot!.querySelector('ae-card')!
-      expect(card.hasAttribute('has-header')).to.be.true
-    })
-
-    it('does not render button without expandable', async () => {
-      const el = await mountWithData()
-      expect(el.shadowRoot!.querySelector('.expand-btn')).to.be.null
-    })
-
-    it('expandable alone triggers header row without label', async () => {
-      const el = await mount<Table>(`<${TAG_NAME} bordered expandable></${TAG_NAME}>`)
-      el.columns = columns
-      el.data = data
-      await settle()
-      const card = el.shadowRoot!.querySelector('ae-card')!
-      expect(card.hasAttribute('has-header')).to.be.true
-      expect(getComputedStyle(card.shadowRoot!.querySelector('header')!).display).to.not.equal('none')
+      expect(el.shadowRoot!.querySelector('ae-dialog')).to.be.null
     })
 
     it('opening the dialog emits expand', async () => {
       const el = await mountExpandable()
       const events: CustomEvent[] = []
       el.addEventListener('expand', (e) => events.push(e as CustomEvent))
-      expandButton(el).click()
+      await el.expand()
       await settle()
       const dialog = dialogOf(el)
       expect(dialog.isOpen()).to.be.true
@@ -317,15 +308,12 @@ describe('Table', () => {
 
     it('dialog paginates the full dataset with its own page state', async () => {
       const el = await mountExpandable()
-      expandButton(el).click()
+      await el.expand()
       await settle()
       const dialog = dialogOf(el)
       expect(dialog.isOpen()).to.be.true
-      // embedded table: slotted pageSize 2 -> 2 rows; dialog: own state, default 25/page -> all 3
       expect(embeddedRows(el)).to.equal(2)
       expect(dialog.querySelectorAll('.table-wrap tbody tr').length).to.equal(data.length)
-      // dialog has its own pagination bar with a page-size picker (mirrors the
-      // slotted pagination which has one)
       expect(dialog.querySelector('ae-pagination')).to.not.be.null
       expect(dialog.querySelector('ae-select[slot="page-size"]')).to.not.be.null
       dialog.close()
@@ -333,8 +321,8 @@ describe('Table', () => {
     })
 
     it('dialog has no pagination when the table has no pagination slot', async () => {
-      const el = await mountExpandable(`<${TAG_NAME} bordered expandable label="Users"></${TAG_NAME}>`)
-      expandButton(el).click()
+      const el = await mountExpandable(`<${TAG_NAME} bordered label="Users"></${TAG_NAME}>`)
+      await el.expand()
       await settle()
       const dialog = dialogOf(el)
       expect(dialog.querySelector('ae-pagination')).to.be.null
@@ -346,7 +334,7 @@ describe('Table', () => {
 
     it('dialog page-size picker drives dialog rows', async () => {
       const el = await mountExpandable()
-      expandButton(el).click()
+      await el.expand()
       await settle()
       const dialog = dialogOf(el)
       const select = dialog.querySelector('ae-select[slot="page-size"]') as HTMLElement & { value: string }
@@ -361,7 +349,7 @@ describe('Table', () => {
 
     it('closing the dialog does not hang the document', async () => {
       const el = await mountExpandable()
-      expandButton(el).click()
+      await el.expand()
       await settle()
       const dialog = dialogOf(el)
       expect(dialog.isOpen()).to.be.true
@@ -372,9 +360,8 @@ describe('Table', () => {
 
     it('dialog paging state is independent from the embedded table', async () => {
       const el = await mountExpandable()
-      expandButton(el).click()
+      await el.expand()
       await settle()
-      // embedded stays on page 1 (2 rows via slotted pagination); dialog shows all 3 at 25/page
       expect(embeddedRows(el)).to.equal(2)
       const dialog = dialogOf(el)
       expect(dialog.querySelectorAll('.table-wrap tbody tr').length).to.equal(data.length)
