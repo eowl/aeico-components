@@ -41,18 +41,37 @@
 .header,
 .footer {
   display: none;
+  align-items: center;
+  gap: 8px;
   padding: 10px 16px;
   font-size: 14px;
   font-weight: 500;
 }
 
+.header .end,
+.footer .end {
+  margin-left: auto;
+}
+
+.header span,
+.footer span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header span:empty,
+.footer span:empty {
+  display: contents;
+}
+
 :host([has-header]) .header {
-  display: block;
+  display: flex;
   border-bottom: 1px solid var(--ae-color-border-subtle);
 }
 
 :host([has-footer]) .footer {
-  display: block;
+  display: flex;
   border-top: 1px solid var(--ae-color-border-subtle);
 }
 
