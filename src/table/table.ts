@@ -8,6 +8,7 @@ import type { TableColumn, SortOrder } from './defines';
 import { getInternalName } from '../utils/icon';
 import '../icon/icon';
 import '../pagination';
+import '../button';
 import '../card';
 import '../dialog';
 
@@ -31,15 +32,16 @@ function toText(value: unknown): string {
  * slices the sorted data accordingly, and keeps its page state internally. Without
  * slot content no pagination footer renders and all rows are shown.
  *
- * @prop {TableColumn[]} columns - Column definitions. Required with data for headers and sorting.
- * @prop {Record<string, unknown>[]} data - Row data. When set, rows are rendered from this array.
+ * @prop {TableColumn[]} columns - Column definitions. Required with rows for headers and sorting.
+ * @prop {Record<string, unknown>[]} rows - Row data. When set, rows are rendered from this array.
  * @prop {string} sortField - Current sort field key.
  * @prop {'asc'|'desc'|''} sortOrder - Current sort direction. Empty string means unsorted.
  * @prop {boolean} bordered - When true (default) the table is wrapped in an ae-card.
- * @prop {boolean} expandable - Shows a maximize button in the card header (bordered mode)
- * that opens a near-fullscreen dialog with its own pagination bar (page-size picker,
- * default 25 rows per page) over the full sorted dataset, so it always shows more
- * data than the embedded paginated table.
+ *
+ * @method expand - Opens a near-fullscreen dialog with its own pagination bar (page-size
+ * picker, default 25 rows per page) over the full sorted dataset. Renders lazily on
+ * first call and returns a promise that resolves once open. Typical usage: an action
+ * button in the `header-end` slot that calls `expand()`.
  *
  * @event {CustomEvent<TableSortDetail>} sort-change - Fired when the sort field or order changes.
  * @event {CustomEvent<TablePageDetail>} page-change - Fired when the page or page size changes
@@ -52,8 +54,12 @@ function toText(value: unknown): string {
  * @slot pagination - Pagination element (e.g. an ae-pagination). Its `total`/`pageSize`
  * drive the table's data slicing; its `change` and `page-size-change` events update the
  * internal page state, and a `page-change` event is emitted.
- * @slot header - Content projected into the wrapped ae-card header (e.g. a toolbar). Rendered after the label text.
- * @slot footer - Content projected into the wrapped ae-card footer.
+ * @slot header-start - Content projected into the left section of the wrapped ae-card
+ * header, after the label text (e.g. a toolbar or subtitle). Requires `bordered`.
+ * @slot header-end - Content projected into the right section of the wrapped ae-card
+ * header, next to the expand button (e.g. download/copy action buttons). Requires `bordered`.
+ * @slot footer-start - Content projected into the left section of the wrapped ae-card footer. Requires `bordered`.
+ * @slot footer-end - Content projected into the right section of the wrapped ae-card footer. Requires `bordered`.
  *
  * @csspart card - The wrapping ae-card element (when bordered).
  * @csspart table - The rendered table element (data mode).
@@ -62,21 +68,20 @@ function toText(value: unknown): string {
  * @csspart sort-btn - A sortable header button.
  * @csspart footer - The pagination footer bar (rendered when the pagination slot has content).
  * @csspart label - The table title text rendered in the card header (when label is set).
- * @csspart expand-btn - The maximize button in the card header (when expandable).
- * @csspart dialog - The expand dialog element (when expandable).
+ * @csspart dialog - The expand dialog element (rendered lazily after expand() is first called).
  *
  * @example Client-side pagination:
  * ```html
  * <ae-table bordered
  *   .columns="${[{ key: 'name', label: 'Name', sortable: true }, { key: 'age', label: 'Age' }]}"
- *   .data="${[{ name: 'Alice', age: 30 }]}">
+ *   .rows="${[{ name: 'Alice', age: 30 }]}">
  *   <ae-pagination slot="pagination" total="30" page-size="10"></ae-pagination>
  * </ae-table>
  * ```
  *
  * @example Server-side pagination:
  * ```html
- * <ae-table .columns="${columns}" .data="${pageRows}">
+ * <ae-table .columns="${columns}" .rows="${pageRows}">
  *   <ae-pagination slot="pagination" mode="input" total="200"></ae-pagination>
  * </ae-table>
  * ```
@@ -88,13 +93,10 @@ class Table extends AeicoComponent {
   accessor columns: TableColumn[] = [];
 
   @prop({ type: Array })
-  accessor data: TableData[] = [];
+  accessor rows: TableData[] = [];
 
   @prop({ type: String })
   accessor label: string = '';
-
-  @prop({ type: Boolean })
-  accessor expandable: boolean = false;
 
   @prop({ type: String })
   accessor sortField: string = '';
@@ -105,8 +107,6 @@ class Table extends AeicoComponent {
   @prop({ type: Boolean })
   accessor bordered: boolean = true;
 
-  // Pagination state is internal; exposed via the page-change event. The slotted
-  // pagination element's total/pageSize drive the data slicing.
   private _page = 1;
   private _pageSize: number | null = 10;
   private _slotTotal: number | undefined;
@@ -115,11 +115,8 @@ class Table extends AeicoComponent {
 
   connectedCallback(): void {
     super.connectedCallback();
-    // Slotted pagination (light DOM) bubbles its change events through the host.
     this.addEventListener('change', this._onSlottedPaginationEvent);
     this.addEventListener('page-size-change', this._onSlottedPaginationEvent);
-    // Detect the pagination element directly in the light DOM. Children may be
-    // parsed after connectedCallback, so watch for additions too.
     this._slotObserver = new MutationObserver(() => this._refreshSlotPagination());
     this._slotObserver.observe(this, { childList: true });
     this._refreshSlotPagination();
@@ -144,7 +141,7 @@ class Table extends AeicoComponent {
   private get _rowCount(): number {
     if (this._slotTotal != null) return this._slotTotal;
 
-    return this.data.length;
+    return this.rows.length;
   }
 
   private get _pageCount(): number {
@@ -155,9 +152,9 @@ class Table extends AeicoComponent {
   }
 
   private get _sortedData(): TableData[] {
-    const { data, sortField, sortOrder } = this;
-    if (!sortField || !sortOrder || !data.length) return data;
-    const sorted = [...data].sort((a, b) => {
+    const { rows, sortField, sortOrder } = this;
+    if (!sortField || !sortOrder || !rows.length) return rows;
+    const sorted = [...rows].sort((a, b) => {
       const av = a[sortField];
       const bv = b[sortField];
       if (av == null && bv == null) return 0;
@@ -172,7 +169,6 @@ class Table extends AeicoComponent {
   }
 
   private get _pagedData(): TableData[] {
-    // Without a slotted pagination there is no paging: show all rows.
     if (!this._hasSlotPagination) return this._sortedData;
     const ps = this._pageSize;
     if (ps === null) return this._sortedData;
@@ -230,8 +226,7 @@ class Table extends AeicoComponent {
     const slotEl = e.target as HTMLSlotElement;
     const assigned = slotEl.assignedElements({ flatten: true });
     if (!assigned.length) return;
-    // Adopt the slotted pagination's total and page size so the table slicing
-    // matches the pagination UI without duplicating props on the table.
+
     const pag = assigned[0] as unknown as { total?: number; pageSize?: number };
     const total = typeof pag.total === 'number' ? pag.total : undefined;
     const ps = typeof pag.pageSize === 'number' && pag.pageSize > 0 ? pag.pageSize : null;
@@ -319,8 +314,6 @@ class Table extends AeicoComponent {
   }
 
   private _renderPagination(hasData: boolean): void {
-    // Footer only renders when the user provided a pagination element (detected
-    // from the light DOM, see _refreshSlotPagination); no built-in fallback.
     if (!hasData || !this._hasSlotPagination) return;
     const { div, slot } = tags;
     div({ key: 'footer', part: 'footer', className: 'table-footer' }, () => {
@@ -336,37 +329,50 @@ class Table extends AeicoComponent {
   private _dialogPaginationEl: HTMLElement | null = null;
   private _dialogPage = 1;
   private _dialogPageSize: number | null = 25;
-
-  /** Attributes copied from the slotted pagination to the dialog pagination so
-   * both bars look/behave the same. page/total/page-size are dialog-owned. */
   private static _DIALOG_OWN_PAGINATION_ATTRS = new Set(['slot', 'page', 'total', 'page-size']);
+  private _dialogRendered = false;
 
-  private _handleExpandClick = (): void => {
-    const dialog = this._dialogEl;
-    if (!dialog) return;
-    dialog.open();
-    this.emit('expand', { detail: { target: this } });
-  };
+  /**
+   * Opens the expand dialog showing the full sorted dataset with its own
+   * pagination bar. The dialog renders lazily on first call; the returned
+   * promise resolves once it is open. Typically invoked from a user action
+   * button placed in the `header-end` slot:
+   *
+   * ```html
+   * <ae-table id="t" bordered label="Users">
+   *   <ae-button slot="header-end" variant="text"
+   *     @click="${() => document.getElementById('t').expand()}">
+   *     <ae-icon name="maximize"></ae-icon>
+   *   </ae-button>
+   * </ae-table>
+   * ```
+   */
+  expand(): Promise<void> {
+    if (!this._dialogRendered) {
+      this._dialogRendered = true;
+      this.update();
+    }
 
-  private _renderExpandButton(): void {
-    if (!this.expandable) return;
-    const { button, aeIcon } = tags;
-    button(
-      {
-        key: 'expand-btn',
-        part: 'expand-btn',
-        className: 'expand-btn',
-        'aria-label': 'Expand table',
-        '@click': this._handleExpandClick,
-      },
-      () => {
-        aeIcon({ name: getInternalName('maximize') });
-      },
-    );
+    return new Promise((resolve) => {
+      const tryOpen = (): void => {
+        const dialog = this._dialogEl;
+        if (!dialog) {
+          queueMicrotask(tryOpen);
+          return;
+        }
+        dialog.open();
+        if (dialog.isOpen()) {
+          this.emit('expand', { detail: { target: this } });
+          return resolve();
+        }
+        requestAnimationFrame(tryOpen);
+      };
+      queueMicrotask(tryOpen);
+    });
   }
 
   private _renderExpandDialog(): void {
-    if (!this.expandable) return;
+    if (this._dialogRendered !== true) return;
     const { aeDialog, div, table, thead, tbody, tr } = tags;
     this._dialogEl = aeDialog(
       {
@@ -439,7 +445,7 @@ class Table extends AeicoComponent {
             const hasPicker = !!slotted?.querySelector(':scope > [slot="page-size"]');
             this._dialogPaginationEl = tags.aePagination(dialogPagAttrs, () => {
               if (!hasPicker) return;
-              
+
               const select = document.createElement('ae-select');
               select.setAttribute('slot', 'page-size');
               select.setAttribute('value', String(this._dialogPageSize ?? 'all'));
@@ -466,27 +472,21 @@ class Table extends AeicoComponent {
   }
 
   protected render() {
-    const hasData = this.data.length > 0;
-    const useHeaderBar = this.bordered && (this.label !== '' || this.expandable);
+    const hasData = this.rows.length > 0;
+    const hasHeaderContent =
+      this.label !== '' ||
+      !!this.querySelector(':scope > [slot="header-start"], :scope > [slot="header-end"]');
 
     return html(({ div, slot, span }) => {
       if (this.bordered) {
         tags.aeCard({ key: 'card', part: 'card', variant: 'outlined' }, () => {
-          if (useHeaderBar) {
-            div({ key: 'header-bar', slot: 'header', className: 'header-bar' }, () => {
-              if (this.label) {
-                span({
-                  key: 'label',
-                  part: 'label',
-                  className: 'header-label',
-                  textContent: this.label,
-                });
-              }
-              slot({ name: 'header' });
-              this._renderExpandButton();
-            });
+          if (hasHeaderContent) {
+            span({ key: 'label', slot: 'header-start', part: 'label', className: 'header-label', textContent: this.label });
+            slot({ key: 'user-header-start', name: 'header-start', slot: 'header-start' });
+            slot({ key: 'user-header-end', name: 'header-end', slot: 'header-end' });
           } else {
-            slot({ name: 'header', slot: 'header' });
+            slot({ name: 'header-start', slot: 'header-start' });
+            slot({ name: 'header-end', slot: 'header-end' });
           }
           div({ className: 'table-wrap' }, () => {
             if (hasData) {
@@ -496,7 +496,8 @@ class Table extends AeicoComponent {
             }
           });
           this._renderPagination(hasData);
-          slot({ name: 'footer', slot: 'footer' });
+          slot({ name: 'footer-start', slot: 'footer-start' });
+          slot({ name: 'footer-end', slot: 'footer-end' });
         });
         this._renderExpandDialog();
       } else {
