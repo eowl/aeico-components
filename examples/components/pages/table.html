@@ -48,10 +48,10 @@
       </div>
 
       <div class="demo-group">
-        <label>Card header / footer slots</label>
+        <label>Card header / footer sections (start / end)</label>
         <ae-table bordered id="slotted">
-          <div slot="header" style="font-weight: 600;">Users (2)</div>
-          <div slot="footer" style="color: var(--ae-color-text-muted); font-size: 0.85em;">Updated just now</div>
+          <div slot="header-start" style="font-weight: 600;">Users (2)</div>
+          <div slot="footer-start" style="color: var(--ae-color-text-muted); font-size: 0.85em;">Updated just now</div>
         </ae-table>
       </div>
 
@@ -63,15 +63,18 @@
       </div>
 
       <div class="demo-group">
-        <label>expandable - wide &amp; large table: many columns overflow in page view, dialog shows everything</label>
-        <ae-table id="expandable" bordered label="Users (48 rows x 10 columns)" expandable>
+        <label>expandable via expand() - wide &amp; large table: many columns overflow in page view, dialog shows everything</label>
+        <ae-table id="expandable" bordered label="Users (48 rows x 10 columns)">
+          <ae-button slot="header-end" size="sm" onclick="document.getElementById('expandable').expand()">Expand</ae-button>
           <ae-pagination slot="pagination" mode="input" total="24" page-size="10"></ae-pagination>
         </ae-table>
       </div>
 
       <div class="demo-group">
         <label>expandable, no pagination - all rows rendered, dialog shows everything</label>
-        <ae-table id="expandable-nopagination" bordered label="Users (48 rows x 10 columns, no pagination)" expandable></ae-table>
+        <ae-table id="expandable-nopagination" bordered label="Users (48 rows x 10 columns, no pagination)">
+          <ae-button slot="header-end" size="sm" onclick="document.getElementById('expandable-nopagination').expand()">Expand</ae-button>
+        </ae-table>
       </div>
     </div>
   </div>
@@ -96,7 +99,7 @@
     // Basic: full dataset, pagination via slot (slotted total/pageSize drive the slicing)
     const basic = document.getElementById('basic');
     basic.columns = columns;
-    basic.data = data;
+    basic.rows = data;
     basic.addEventListener('sort-change', (e) => console.log('sort-change:', e.detail));
     basic.addEventListener('page-change', (e) => console.log('page-change:', e.detail));
 
@@ -105,7 +108,7 @@
     const log = document.getElementById('external-log');
     const loadPage = (page, pageSize) => {
       const size = pageSize == null ? names.length : pageSize;
-      external.data = names.slice((page - 1) * size, page * size).map((n) => ({ name: n }));
+      external.rows = names.slice((page - 1) * size, page * size).map((n) => ({ name: n }));
       log.textContent = `page-change -> page: ${page}, pageSize: ${size}`;
     };
     external.columns = [{ key: 'name', label: 'Name' }];
@@ -115,12 +118,12 @@
     // Plain table without card and pagination
     const plain = document.getElementById('plain');
     plain.columns = columns.slice(0, 2);
-    plain.data = data.slice(0, 3);
+    plain.rows = data.slice(0, 3);
 
     // Labeled table - title rendered in card header
     const labeled = document.getElementById('labeled');
     labeled.columns = columns;
-    labeled.data = data;
+    labeled.rows = data;
 
     // Expandable table - 48 rows x 10 columns: in page view the columns overflow
     // horizontally (horizontal scroll) and rows are paginated; the dialog shows
@@ -160,13 +163,13 @@
       return [base];
     });
     expandable.columns = bigColumns;
-    expandable.data = bigData;
+    expandable.rows = bigData;
     expandable.addEventListener('expand', () => console.log('table expanded'));
 
     // No-pagination variant: same dataset, all rows rendered inline.
     const expandableNoPagination = document.getElementById('expandable-nopagination');
     expandableNoPagination.columns = bigColumns;
-    expandableNoPagination.data = bigData;
+    expandableNoPagination.rows = bigData;
     expandableNoPagination.addEventListener('expand', () => console.log('table expanded (no pagination)'));
 
     // Slotted native markup into card + default slot
