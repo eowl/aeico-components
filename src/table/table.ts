@@ -4,15 +4,25 @@ import AeicoComponent from '../aeico-component';
 import styleVariables from '../styles/variables.css';
 import sizeCSS from '../styles/size.css';
 import tableStyle from '../styles/components/table.css';
-import type { TableColumn, SortOrder } from './defines';
+import type { TableColumn, SortOrder, TableColumnAlign } from './defines';
 import { getInternalName } from '../utils/icon';
 import '../icon/icon';
 import '../pagination';
 import '../button';
 import '../card';
 import '../dialog';
+import './table-head';
+import './table-body';
+import './table-row';
+import './table-head-cell';
+import './table-cell';
 
 type TableData = Record<string, unknown>;
+
+interface NormalizedRow {
+  data: TableData | null;
+  cells: (HTMLElement | null)[];
+}
 
 function toText(value: unknown): string {
   if (value == null) return '';
@@ -109,17 +119,19 @@ class Table extends AeicoComponent {
 
   private _page = 1;
   private _pageSize: number | null = 10;
-  private _slotTotal: number | undefined;
   private _hasSlotPagination = false;
   private _slotObserver: MutationObserver | null = null;
+  private _hasSubElements = false;
+  private _subColumns: TableColumn[] = [];
+  private _subRows: NormalizedRow[] = [];
 
   connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('change', this._onSlottedPaginationEvent);
     this.addEventListener('page-size-change', this._onSlottedPaginationEvent);
-    this._slotObserver = new MutationObserver(() => this._refreshSlotPagination());
+    this._slotObserver = new MutationObserver(() => this._refreshLightDom());
     this._slotObserver.observe(this, { childList: true });
-    this._refreshSlotPagination();
+    this._refreshLightDom();
   }
 
   disconnectedCallback(): void {
@@ -130,16 +142,64 @@ class Table extends AeicoComponent {
     this._slotObserver = null;
   }
 
-  private _refreshSlotPagination(): void {
+  /** Re-checks light DOM state: pagination slot presence and sub-element mode. */
+  private _refreshLightDom(): void {
     const el = this.querySelector(':scope > [slot="pagination"]');
-    if ((el != null) !== this._hasSlotPagination) {
-      this._hasSlotPagination = el != null;
-      this.update();
+    const pagChanged = (el != null) !== this._hasSlotPagination;
+    if (pagChanged) this._hasSlotPagination = el != null;
+
+    const subChanged = this._collectSubElements();
+    if (pagChanged || subChanged) this.update();
+  }
+
+  private _collectSubElements(): boolean {
+    const head = this.querySelector(':scope > ae-table-head');
+    const body = this.querySelector(':scope > ae-table-body');
+    const hasSubElements = !!(head && body);
+    if (hasSubElements !== this._hasSubElements) {
+      this._hasSubElements = hasSubElements;
     }
+    if (hasSubElements) {
+      this._subColumns = this._collectSubColumns();
+      this._subRows = this._collectSubRows();
+
+      return true;
+    }
+
+    return false;
+  }
+
+  private _collectSubColumns(): TableColumn[] {
+    const head = this.querySelector(':scope > ae-table-head');
+    if (!head) return [];
+    const columns: TableColumn[] = [];
+    for (const cell of head.querySelectorAll(':scope > ae-table-head-cell')) {
+      const key = cell.getAttribute('column') ?? '';
+      columns.push({
+        key,
+        label: cell.textContent?.trim() || key,
+        sortable: cell.hasAttribute('sortable'),
+        align: (cell.getAttribute('align') as TableColumnAlign) || undefined,
+        width: cell.getAttribute('width') || undefined,
+      });
+    }
+
+    return columns;
+  }
+
+  private _collectSubRows(): NormalizedRow[] {
+    const body = this.querySelector(':scope > ae-table-body');
+    if (!body) return [];
+    const rows: NormalizedRow[] = [];
+    for (const row of body.querySelectorAll(':scope > ae-table-row')) {
+      rows.push({ data: null, cells: [...row.querySelectorAll<HTMLElement>(':scope > ae-table-cell')] });
+    }
+
+    return rows;
   }
 
   private get _rowCount(): number {
-    if (this._slotTotal != null) return this._slotTotal;
+    if (this._hasSubElements) return this._subRows.length;
 
     return this.rows.length;
   }
@@ -168,17 +228,64 @@ class Table extends AeicoComponent {
     return sortOrder === 'desc' ? sorted.reverse() : sorted;
   }
 
-  private get _pagedData(): TableData[] {
-    if (!this._hasSlotPagination) return this._sortedData;
+  private get _effectiveColumns(): TableColumn[] {
+    if (this._hasSubElements) return this._subColumns;
+
+    return this.columns;
+  }
+
+  private get _normalizedRows(): NormalizedRow[] {
+    if (this._hasSubElements) {
+      const { sortField, sortOrder } = this;
+      const rows = this._subRows;
+      if (!sortField || !sortOrder || !rows.length) return rows;
+      const colIndex = this._effectiveColumns.findIndex((c) => c.key === sortField);
+      if (colIndex < 0) return rows;
+      const sorted = [...rows].sort((a, b) => {
+        const av = a.cells[colIndex]?.textContent ?? '';
+        const bv = b.cells[colIndex]?.textContent ?? '';
+        const an = Number(av);
+        const bn = Number(bv);
+        if (!isNaN(an) && !isNaN(bn)) return an - bn;
+
+        return av.localeCompare(bv);
+      });
+
+      return sortOrder === 'desc' ? sorted.reverse() : sorted;
+    }
+
+    const { rows, sortField, sortOrder } = this;
+    if (!sortField || !sortOrder || !rows.length) {
+      return rows.map((row) => ({ data: row, cells: [] as (HTMLElement | null)[] }));
+    }
+    const sorted = [...rows].sort((a, b) => {
+      const av = a[sortField];
+      const bv = b[sortField];
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1;
+      if (bv == null) return -1;
+      if (typeof av === 'number' && typeof bv === 'number') return av - bv;
+
+      return toText(av).localeCompare(toText(bv));
+    });
+    const ordered = sortOrder === 'desc' ? sorted.reverse() : sorted;
+
+    return ordered.map((row) => ({ data: row, cells: [] as (HTMLElement | null)[] }));
+  }
+
+  private get _visibleRows(): NormalizedRow[] {
+    const rows = this._normalizedRows;
+    if (!this._hasSlotPagination) return rows;
     const ps = this._pageSize;
-    if (ps === null) return this._sortedData;
+    if (ps === null) return rows;
     const effective = ps > 0 ? ps : 10;
     const page = Math.max(1, Math.min(this._page || 1, this._pageCount));
 
-    return this._sortedData.slice((page - 1) * effective, page * effective);
+    return rows.slice((page - 1) * effective, page * effective);
   }
 
-  private _pagedSlice(rows: TableData[], page: number, size: number): TableData[] {
+  private _pagedSliceRows(rows: NormalizedRow[], page: number, size: number | null): NormalizedRow[] {
+    if (size === null) return rows;
     const ps = size > 0 ? size : rows.length;
 
     return rows.slice((page - 1) * ps, page * ps);
@@ -195,6 +302,7 @@ class Table extends AeicoComponent {
     }
     this.sortField = order === '' ? '' : key;
     this.sortOrder = order;
+    this.update();
     this.emit('sort-change', { detail: { field: this.sortField, order } });
   };
 
@@ -228,9 +336,7 @@ class Table extends AeicoComponent {
     if (!assigned.length) return;
 
     const pag = assigned[0] as unknown as { total?: number; pageSize?: number };
-    const total = typeof pag.total === 'number' ? pag.total : undefined;
     const ps = typeof pag.pageSize === 'number' && pag.pageSize > 0 ? pag.pageSize : null;
-    if (total !== this._slotTotal) this._slotTotal = total;
     if (ps !== null && ps !== this._pageSize) {
       this._pageSize = ps;
       this._page = 1;
@@ -285,28 +391,79 @@ class Table extends AeicoComponent {
     }
   }
 
-  private _renderBodyCell(row: TableData, column: TableColumn): void {
-    const value = row[column.key];
-    tags.td({
-      key: `td-${column.key}`,
-      part: 'cell',
-      className: column.align ? `align-${column.align}` : undefined,
-      textContent: toText(value),
-    });
+  private _renderBodyCell(row: NormalizedRow, column: TableColumn, colIndex: number, rowIndex: number): void {
+    tags.td(
+      {
+        key: `td-${colIndex}-${rowIndex}`,
+        part: 'cell',
+        className: column.align ? `align-${column.align}` : undefined,
+      },
+      () => {
+        if (this._hasSubElements) {
+          const cellNode = row.cells[colIndex];
+          if (cellNode) {
+            tags.node(cellNode);
+          }
+          return;
+        }
+        const value = row.data?.[column.key];
+        if (column.render && row.data) {
+          column.render(value, row.data, tags);
+          return;
+        }
+        tags.span({ textContent: toText(value) });
+      },
+    );
+  }
+
+  private _renderExpandCell(
+    row: NormalizedRow,
+    column: TableColumn,
+    colIndex: number,
+    rowIndex: number,
+  ): void {
+    tags.td(
+      {
+        key: `td-${colIndex}-${rowIndex}`,
+        part: 'cell',
+        className: column.align ? `align-${column.align}` : undefined,
+      },
+      () => {
+        if (this._hasSubElements) {
+          const cellNode = row.cells[colIndex];
+          if (cellNode) {
+            for (const child of [...cellNode.childNodes]) {
+              tags.node(child.cloneNode(true));
+            }
+          }
+          return;
+        }
+        const value = row.data?.[column.key];
+        if (column.render && row.data) {
+          column.render(value, row.data, tags);
+          return;
+        }
+        tags.span({ textContent: toText(value) });
+      },
+    );
   }
 
   private _renderDataTable(): void {
     const { table, thead, tbody, tr } = tags;
+    const columns = this._effectiveColumns;
+    const rows = this._visibleRows;
     table({ key: 'table', part: 'table' }, () => {
       thead({ key: 'head' }, () => {
         tr({ key: 'head-row' }, () => {
-          for (const column of this.columns) this._renderHeaderCell(column);
+          for (const column of columns) this._renderHeaderCell(column);
         });
       });
       tbody({ key: 'body' }, () => {
-        for (const [i, row] of this._pagedData.entries()) {
+        for (const [i, row] of rows.entries()) {
           tr({ key: `row-${i}` }, () => {
-            for (const column of this.columns) this._renderBodyCell(row, column);
+            for (const [j, column] of columns.entries()) {
+              this._renderBodyCell(row, column, j, i);
+            }
           });
         }
       });
@@ -388,22 +545,26 @@ class Table extends AeicoComponent {
           table({ key: 'expand-table', part: 'table' }, () => {
             thead({ key: 'head' }, () => {
               tr({ key: 'head-row' }, () => {
-                for (const column of this.columns) this._renderHeaderCell(column);
+                for (const column of this._effectiveColumns) this._renderHeaderCell(column);
               });
             });
             tbody({ key: 'body' }, () => {
-              const ps = this._dialogPageSize;
-              const rows = ps === null ? this._sortedData : this._pagedSlice(this._sortedData, this._dialogPage, ps);
+              const columns = this._effectiveColumns;
+              const rows = this._hasSubElements
+                ? this._normalizedRows
+                : this._pagedSliceRows(this._normalizedRows, this._dialogPage, this._dialogPageSize);
               for (const [i, row] of rows.entries()) {
                 tr({ key: `row-${i}` }, () => {
-                  for (const column of this.columns) this._renderBodyCell(row, column);
+                  for (const [j, column] of columns.entries()) {
+                    this._renderExpandCell(row, column, j, i);
+                  }
                 });
               }
             });
           });
         });
 
-        if (this._hasSlotPagination) {
+        if (this._hasSlotPagination && !this._hasSubElements) {
           div({ key: 'expand-footer', className: 'table-footer with-rule' }, () => {
             const slotted = this.querySelector(':scope > [slot="pagination"]');
             const slottedPag = slotted as unknown as {
@@ -472,7 +633,7 @@ class Table extends AeicoComponent {
   }
 
   protected render() {
-    const hasData = this.rows.length > 0;
+    const hasData = this.rows.length > 0 || this._hasSubElements;
     const hasHeaderContent =
       this.label !== '' ||
       !!this.querySelector(':scope > [slot="header-start"], :scope > [slot="header-end"]');
