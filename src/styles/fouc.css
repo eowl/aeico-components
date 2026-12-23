@@ -1,0 +1,80 @@
+/*
+ * Pre-upgrade (FOUC) fallback styles for Aeico custom elements.
+ *
+ * Before the component JS loads and upgrades the elements, custom elements are
+ * plain unknown elements with the browser default `display: inline`, which
+ * makes their content render as an unstyled inline blob - most visible in
+ * SSG/static sites where HTML arrives before (or without) the component JS.
+ *
+ * These rules give every Aeico container element a sensible display value
+ * while it is NOT yet defined. Once the element upgrades, it becomes `:defined`
+ * and this stylesheet has no effect - the component's own shadow styles take
+ * over.
+ *
+ * Usage:
+ *   import 'aeico-components/styles/fouc.css';
+ * or
+ *   <link rel="stylesheet" href=".../styles/fouc.css">
+ */
+
+/* Layout containers: stack vertically like the upgraded :host { display: block } */
+ae-button:not(:defined),
+ae-breadcrumb:not(:defined),
+ae-button-group:not(:defined),
+ae-callout:not(:defined),
+ae-card:not(:defined),
+ae-copy-button:not(:defined),
+ae-detail:not(:defined),
+ae-detail-group:not(:defined),
+ae-dropdown:not(:defined),
+ae-icon-button:not(:defined),
+ae-list:not(:defined),
+ae-menu:not(:defined),
+ae-navbar:not(:defined),
+ae-pagination:not(:defined),
+ae-tabs:not(:defined),
+ae-table:not(:defined),
+ae-tree:not(:defined),
+ae-textarea:not(:defined) {
+  display: block;
+}
+
+/* Form controls */
+ae-checkbox:not(:defined),
+ae-number-input:not(:defined),
+ae-radio-group:not(:defined),
+ae-select:not(:defined),
+ae-slider:not(:defined),
+ae-switch:not(:defined),
+ae-text-input:not(:defined) {
+  display: inline-block;
+}
+
+/* Inline elements */
+ae-badge:not(:defined),
+ae-icon:not(:defined),
+ae-tag:not(:defined) {
+  display: inline-block;
+}
+
+/* Table sub-elements: block layout keeps declared rows/columns readable
+   (one per line) instead of collapsing into a single inline blob. */
+ae-table-head:not(:defined),
+ae-table-body:not(:defined),
+ae-table-foot:not(:defined),
+ae-table-row:not(:defined),
+ae-table-head-cell:not(:defined),
+ae-table-cell:not(:defined) {
+  display: block;
+}
+
+/* Progress / spinner */
+ae-progress-bar:not(:defined),
+ae-spinner:not(:defined) {
+  display: block;
+}
+
+/* Image */
+ae-image:not(:defined) {
+  display: block;
+}

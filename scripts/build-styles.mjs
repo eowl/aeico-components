@@ -16,7 +16,7 @@ const rootDir = resolve(__dirname, '..')
 const jsDir = resolve(rootDir, 'dist', 'styles')
 const typesDir = resolve(rootDir, 'dist', 'types', 'styles')
 
-const files = ['layout', 'radius', 'variables']
+const files = ['layout', 'radius', 'variables', 'fouc']
 
 await mkdir(jsDir, { recursive: true })
 await mkdir(typesDir, { recursive: true })
