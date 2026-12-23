@@ -43,6 +43,33 @@ Set `sortable` on a column to make its header clickable. Clicking toggles `asc` 
 </ae-table>
 ```
 
+### Custom cell rendering (`render`)
+
+Add a `render` function to a column to draw rich cell content (links, badges, components). It receives the cell value, the whole row, and the framework `tags` DSL; sorting still uses the raw value.
+
+```html
+<ae-table id="t" bordered>
+  <ae-pagination slot="pagination" total="${rows.length}" page-size="10"></ae-pagination>
+</ae-table>
+
+<script type="module">
+  const table = document.getElementById('t');
+  table.columns = [
+    {
+      key: 'name',
+      label: 'Name',
+      render: (value, row, tags) => {
+        tags.a({ href: `/users/${row.id}`, part: 'cell-link' }, () => {
+          tags.span({ textContent: String(value) });
+        });
+      },
+    },
+    { key: 'age', label: 'Age' },
+  ];
+  table.rows = rows;
+</script>
+```
+
 ### Pagination
 
 With `rows` set, provide an element in the `pagination` slot (typically an ae-pagination). The table adopts the slotted pagination's `total` and `pageSize`, slices the sorted data accordingly, and keeps its page state internally. Changes are announced via `page-change`.
@@ -75,18 +102,65 @@ For server-side pagination, set `total` on the slotted pagination (overrides `da
 
 Without `pagination` slot content, no pagination footer renders and all rows are shown.
 
-### Native markup mode
+### Native markup mode (sub-element components)
 
-When `rows` is not set, the default slot can hold plain table markup. Only styling applies in this mode; built-in sorting and pagination are not available.
+Instead of `rows`, you can declare the table structure with sub-element components: `ae-table-head`, `ae-table-body`, `ae-table-row`, `ae-table-head-cell` (column header) and `ae-table-cell` (data cell). They render through the same shadow path as the `rows` mode, so the visual result is identical - with full rich content support (links, badges, any component) in cells.
 
 ```html
 <ae-table bordered>
-  <table>
-    <thead><tr><th>Name</th></tr></thead>
-    <tbody><tr><td>Alice</td></tr></tbody>
-  </table>
+  <ae-table-head>
+    <ae-table-head-cell column="name" sortable>Name</ae-table-head-cell>
+    <ae-table-head-cell column="age" align="right">Age</ae-table-head-cell>
+  </ae-table-head>
+  <ae-table-body>
+    <ae-table-row>
+      <ae-table-cell><a href="/users/1">Alice</a></ae-table-cell>
+      <ae-table-cell><ae-badge color="success">Active</ae-badge></ae-table-cell>
+    </ae-table-row>
+    <ae-table-row>
+      <ae-table-cell>Bob</ae-table-cell>
+      <ae-table-cell>30</ae-table-cell>
+    </ae-table-row>
+  </ae-table-body>
 </ae-table>
 ```
+
+Notes:
+- Sorting applies only to `ae-table-body` rows; `sortable` on a head cell enables it.
+- When the `rows` prop is set, sub-elements are ignored (data mode wins).
+- A plain `<table>` in the default slot also works, but its cells receive no built-in styling (shadow DOM cannot style slotted descendants) - prefer the sub-element components.
+- In SSR/SSG sites the sub-elements render inline before the component JS loads; import `aeico-components/styles/fouc.css` to give them a sensible display while not defined (see [SSR / FOUC](./index.md#ssr--ssg-and-pre-upgrade-styles-fouc)).
+
+### Sub-element mode with pagination and `expand()`
+
+The sub-element mode works with the `pagination` slot and `expand()` the same way the `rows` mode does: pagination slices the declared rows, and the expand dialog shows the full dataset (cell content is cloned, so the embedded table keeps its cells).
+
+```html
+<ae-table id="users" bordered label="Users">
+  <ae-table-head>
+    <ae-table-head-cell column="name" sortable>Name</ae-table-head-cell>
+    <ae-table-head-cell column="role">Role</ae-table-head-cell>
+  </ae-table-head>
+  <ae-table-body>
+    <ae-table-row>
+      <ae-table-cell><a href="/users/1">Alice</a></ae-table-cell>
+      <ae-table-cell><ae-badge color="success">Admin</ae-badge></ae-table-cell>
+    </ae-table-row>
+    <ae-table-row>
+      <ae-table-cell>Bob</ae-table-cell>
+      <ae-table-cell><ae-badge>Editor</ae-badge></ae-table-cell>
+    </ae-table-row>
+    <ae-table-row>
+      <ae-table-cell>Carol</ae-table-cell>
+      <ae-table-cell><ae-badge color="warning">Viewer</ae-badge></ae-table-cell>
+    </ae-table-row>
+  </ae-table-body>
+  <ae-pagination slot="pagination" mode="simple" total="3" page-size="2"></ae-pagination>
+  <ae-button slot="header-end" variant="text" onclick="document.getElementById('users').expand()">Expand</ae-button>
+</ae-table>
+```
+
+- With `page-size="2"` the embedded table shows 2 rows per page; the expand dialog shows all 3 rows (no pagination inside the dialog).
 
 ### `expand()` - full-data dialog
 
@@ -136,7 +210,7 @@ By default the table is wrapped in an ae-card. Set `bordered="false"` to render 
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `columns` | `TableColumn[]` | `[]` | Column definitions. `TableColumn` = `{ key, label?, sortable?, align?, width? }`. |
-| `rows` | `Record<string, unknown>[]` | `[]` | Row data. When non-empty, rows render from this array. |
+| `rows` | `Record<string, unknown>[]` | `[]` | Row data. When non-empty, rows render from this array and the sub-element components are ignored. |
 | `sortField` | `string` | `''` | Current sort field key. |
 | `sortOrder` | `'asc' \| 'desc' \| ''` | `''` | Current sort direction. |
 | `bordered` | `boolean` | `false` | Wraps the table in an ae-card. |

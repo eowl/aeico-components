@@ -25,6 +25,49 @@ import 'aeico-components';
 
 ---
 
+## SSR / SSG and pre-upgrade styles (FOUC)
+
+Before the component JavaScript loads, custom elements are plain unknown
+elements with the browser default `display: inline`. In SSG/static sites the
+HTML arrives first, so content briefly renders as an unstyled inline blob
+(FOUC) - most visible on table sub-elements (`ae-table-head`, `ae-table-row`,
+...) and stacked containers.
+
+The components cannot fix this themselves: styles declared in a component's
+shadow DOM (including `:host` rules) only exist after the element is upgraded.
+The fix lives in site CSS, using the standard `:not(:defined)` pseudo-class.
+
+The library ships a ready-made stylesheet:
+
+```js
+import 'aeico-components/styles/fouc.css';
+```
+
+or, with a plain link tag:
+
+```html
+<link rel="stylesheet" href=".../styles/fouc.css">
+```
+
+It gives every Aeico element a sensible `display` value while it is not yet
+defined. Once the JS loads and elements upgrade (becoming `:defined`), the
+rules stop applying and each component's own shadow styles take over.
+
+If you prefer to keep the content hidden until the JS loads (classic FOUC
+hiding), write your own rules instead:
+
+```css
+ae-card:not(:defined),
+ae-table:not(:defined) {
+  display: none;
+}
+```
+
+Note: with hiding rules, content stays invisible when JS is disabled entirely;
+pair with a `<noscript>` fallback if that matters for your site.
+
+---
+
 ## Component Index
 
 ### General
