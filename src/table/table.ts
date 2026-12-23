@@ -72,6 +72,7 @@ function toText(value: unknown): string {
  * @slot footer-end - Content projected into the right section of the wrapped ae-card footer. Requires `bordered`.
  *
  * @csspart card - The wrapping ae-card element (when bordered).
+ * @csspart table-wrap - The scrollable wrapper of the table.
  * @csspart table - The rendered table element (data mode).
  * @csspart header-cell - A header cell.
  * @csspart cell - A body cell.
@@ -541,7 +542,7 @@ class Table extends AeicoComponent {
         'body-layout': 'flex-column',
       },
       () => {
-        div({ key: 'expand-wrap', className: 'table-wrap dialog-table-wrap' }, () => {
+        div({ key: 'expand-wrap', part: 'table-wrap', className: 'table-wrap dialog-table-wrap' }, () => {
           table({ key: 'expand-table', part: 'table' }, () => {
             thead({ key: 'head' }, () => {
               tr({ key: 'head-row' }, () => {
@@ -649,7 +650,7 @@ class Table extends AeicoComponent {
             slot({ name: 'header-start', slot: 'header-start' });
             slot({ name: 'header-end', slot: 'header-end' });
           }
-          div({ className: 'table-wrap' }, () => {
+          div({ part: 'table-wrap', className: 'table-wrap' }, () => {
             if (hasData) {
               this._renderDataTable();
             } else {
@@ -662,7 +663,7 @@ class Table extends AeicoComponent {
         });
         this._renderExpandDialog();
       } else {
-        div({ className: 'table-wrap' }, () => {
+        div({ part: 'table-wrap', className: 'table-wrap' }, () => {
           if (hasData) {
             this._renderDataTable();
           } else {
