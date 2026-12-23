@@ -11,6 +11,10 @@
   margin-bottom: -16px;
 }
 
+:host([bordered]) .table-wrap:not(:has(+ .table-footer)) tbody tr:last-child td {
+  border-bottom: none;
+}
+
 :host([bordered]) .table-wrap:has(+ .table-footer) {
   margin-bottom: 0;
 }
