@@ -108,6 +108,186 @@ describe('Table', () => {
     })
   })
 
+  describe('column render callback', () => {
+    it('renders rich cell content via the render callback', async () => {
+      const el = await mount<Table>(`<${TAG_NAME} bordered></${TAG_NAME}>`)
+      const linkColumns: TableColumn[] = [
+        {
+          key: 'name',
+          label: 'Name',
+          render: (value, row, tags) => {
+            tags.a({ href: `/users/${(row as any).id}`, part: 'cell-link' }, () => {
+              tags.span({ textContent: String(value) })
+            })
+          },
+        },
+        { key: 'age', label: 'Age' },
+      ]
+      el.columns = linkColumns
+      el.rows = [
+        { name: 'Alice', age: 25, id: 1 },
+        { name: 'Bob', age: 30, id: 2 },
+      ]
+      await settle()
+      const link = el.shadowRoot!.querySelector('tbody tr td a[part="cell-link"]') as HTMLAnchorElement
+      expect(link).to.not.be.null
+      expect(link.getAttribute('href')).to.equal('/users/1')
+      expect(link.textContent).to.equal('Alice')
+    })
+
+    it('sorts by the raw value even with a render callback', async () => {
+      const el = await mount<Table>(`<${TAG_NAME} bordered></${TAG_NAME}>`)
+      el.columns = [
+        {
+          key: 'name',
+          label: 'Name',
+          sortable: true,
+          render: (value, _row, tags) => {
+            tags.b({ textContent: String(value) })
+          },
+        },
+      ]
+      el.rows = data
+      await settle()
+      ;(el.shadowRoot!.querySelector('th button') as HTMLButtonElement).click()
+      await settle()
+      const first = el.shadowRoot!.querySelector('tbody tr td')!.textContent
+      expect(first).to.equal('Alice')
+    })
+  })
+
+  describe('sub-element markup mode', () => {
+    it('renders head/body/row/cell sub-elements into the shadow table', async () => {
+      const el = await mount<Table>(`
+        <${TAG_NAME} bordered>
+          <ae-table-head>
+            <ae-table-head-cell column="name" sortable>Name</ae-table-head-cell>
+            <ae-table-head-cell column="age" align="right">Age</ae-table-head-cell>
+          </ae-table-head>
+          <ae-table-body>
+            <ae-table-row>
+              <ae-table-cell><a href="/u/1" id="link-alice">Alice</a></ae-table-cell>
+              <ae-table-cell><ae-badge>25</ae-badge></ae-table-cell>
+            </ae-table-row>
+            <ae-table-row>
+              <ae-table-cell>Bob</ae-table-cell>
+              <ae-table-cell>30</ae-table-cell>
+            </ae-table-row>
+          </ae-table-body>
+        </${TAG_NAME}>
+      `)
+      await settle()
+      const ths = [...el.shadowRoot!.querySelectorAll('thead th')]
+      expect(ths.map((t) => t.textContent!.trim())).to.eql(['Name', 'Age'])
+      const rows = el.shadowRoot!.querySelectorAll('tbody tr')
+      expect(rows.length).to.equal(2)
+      // rich content moved into shadow td
+      const link = el.shadowRoot!.querySelector('tbody tr td a#link-alice') as HTMLAnchorElement
+      expect(link).to.not.be.null
+      expect(link.getAttribute('href')).to.equal('/u/1')
+    })
+
+    it('sorts body rows via head-cell sortable', async () => {
+      const el = await mount<Table>(`
+        <${TAG_NAME} bordered>
+          <ae-table-head>
+            <ae-table-head-cell column="name" sortable>Name</ae-table-head-cell>
+          </ae-table-head>
+          <ae-table-body>
+            <ae-table-row><ae-table-cell>Carol</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>Alice</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>Bob</ae-table-cell></ae-table-row>
+          </ae-table-body>
+        </${TAG_NAME}>
+      `)
+      await settle()
+      ;(el.shadowRoot!.querySelector('th button') as HTMLButtonElement).click()
+      await settle()
+      const names = [...el.shadowRoot!.querySelectorAll('tbody tr td')].map((td) => td.textContent!.trim())
+      expect(names).to.eql(['Alice', 'Bob', 'Carol'])
+    })
+
+    it('does not enter sub-element mode when rows prop is set', async () => {
+      const el = await mount<Table>(`
+        <${TAG_NAME} bordered>
+          <ae-table-head>
+            <ae-table-head-cell column="name">Name</ae-table-head-cell>
+          </ae-table-head>
+        </${TAG_NAME}>
+      `)
+      el.rows = data
+      await settle()
+      expect((el as any)._hasSubElements).to.be.false
+      expect(el.shadowRoot!.querySelectorAll('tbody tr').length).to.equal(3)
+    })
+
+    it('paginates body rows with a slotted pagination', async () => {
+      const el = await mount<Table>(`
+        <${TAG_NAME} bordered>
+          <ae-table-head>
+            <ae-table-head-cell column="name" sortable>Name</ae-table-head-cell>
+          </ae-table-head>
+          <ae-table-body>
+            <ae-table-row><ae-table-cell>U1</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>U2</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>U3</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>U4</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>U5</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>U6</ae-table-cell></ae-table-row>
+          </ae-table-body>
+          <ae-pagination slot="pagination" mode="simple" total="6" page-size="4"></ae-pagination>
+        </${TAG_NAME}>
+      `)
+      await settle()
+      expect(el.shadowRoot!.querySelectorAll('tbody tr').length).to.equal(4)
+      const pag = el.querySelector('ae-pagination')!
+      const next = pag.shadowRoot!.querySelector('[part="next"]') as HTMLButtonElement
+      next.click()
+      await settle()
+      const names = [...el.shadowRoot!.querySelectorAll('tbody tr td')].map((td) => td.textContent!.trim())
+      expect(names).to.eql(['U5', 'U6'])
+    })
+
+    it('expand dialog clones cells and shows all rows without pagination', async () => {
+      const el = await mount<Table>(`
+        <${TAG_NAME} bordered>
+          <ae-table-head>
+            <ae-table-head-cell column="name" sortable>Name</ae-table-head-cell>
+          </ae-table-head>
+          <ae-table-body>
+            <ae-table-row><ae-table-cell><a href="/u/6" id="u6-link">U6</a></ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>U5</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>U4</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>U3</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>U2</ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>U1</ae-table-cell></ae-table-row>
+          </ae-table-body>
+          <ae-pagination slot="pagination" mode="simple" total="6" page-size="4"></ae-pagination>
+        </${TAG_NAME}>
+      `)
+      await settle()
+      // go to page 2 so the dialog proves it renders rows the embedded table doesn't
+      const pag = el.querySelector('ae-pagination')!
+      const next = pag.shadowRoot!.querySelector('[part="next"]') as HTMLButtonElement
+      next.click()
+      await settle()
+      await el.expand()
+      await settle()
+      const dialog = dialogOf(el)
+      expect(dialog.isOpen()).to.be.true
+      expect(dialog.querySelector('ae-pagination')).to.be.null
+      const dialogRows = dialog.querySelectorAll('.table-wrap tbody tr')
+      expect(dialogRows.length).to.equal(6)
+      // clones preserve content (link href) without stealing ownership
+      const cloneLink = dialog.querySelector('a[href="/u/6"]')
+      expect(cloneLink).to.not.be.null
+      // the embedded table still owns the original cell node
+      expect(el.shadowRoot!.querySelector('tbody tr td')!.textContent).to.not.be.empty
+      dialog.close()
+      await settle()
+    })
+  })
+
   describe('sorting', () => {
     it('sorts ascending on first click', async () => {
       const el = await mountWithData()
