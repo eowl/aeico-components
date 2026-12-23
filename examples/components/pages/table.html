@@ -106,6 +106,27 @@
       </div>
 
       <div class="demo-group">
+        <label>Scrollable table with pagination - many rows per page, vertical scrollbar inside the card, pagination pinned below</label>
+        <ae-table id="scrollable-paged" bordered style="--ae-table-max-height: 220px;">
+          <ae-table-head>
+            <ae-table-head-cell column="name" sortable>Name</ae-table-head-cell>
+            <ae-table-head-cell column="role">Role</ae-table-head-cell>
+          </ae-table-head>
+          <ae-table-body>
+            <ae-table-row><ae-table-cell><a href="#alice">Alice</a></ae-table-cell><ae-table-cell><ae-badge color="success">Admin</ae-badge></ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>Bob</ae-table-cell><ae-table-cell><ae-badge>Editor</ae-badge></ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>Carol</ae-table-cell><ae-table-cell><ae-badge color="warning">Viewer</ae-badge></ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>Dave</ae-table-cell><ae-table-cell><ae-badge color="success">Admin</ae-badge></ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>Eve</ae-table-cell><ae-table-cell><ae-badge>Editor</ae-badge></ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>Frank</ae-table-cell><ae-table-cell><ae-badge color="warning">Viewer</ae-badge></ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>Grace</ae-table-cell><ae-table-cell><ae-badge color="success">Admin</ae-badge></ae-table-cell></ae-table-row>
+            <ae-table-row><ae-table-cell>Heidi</ae-table-cell><ae-table-cell><ae-badge>Editor</ae-badge></ae-table-cell></ae-table-row>
+          </ae-table-body>
+          <ae-pagination slot="pagination" mode="input" total="8" page-size="6"></ae-pagination>
+        </ae-table>
+      </div>
+
+      <div class="demo-group">
         <label>label prop - title text in card header</label>
         <ae-table id="labeled" bordered label="Users">
           <ae-pagination slot="pagination" mode="simple" total="7" page-size="4"></ae-pagination>
