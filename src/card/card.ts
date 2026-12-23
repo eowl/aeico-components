@@ -43,19 +43,15 @@ class Card extends AeicoComponent {
   }
 
   private _onSectionSlotChange = (): void => {
-    const hasHeader = ['header-start', 'header-end'].some((name) =>
-      this._slotHasContent(name),
-    );
-    const hasFooter = ['footer-start', 'footer-end'].some((name) =>
-      this._slotHasContent(name),
-    );
+    const hasHeader = ['header-start', 'header-end'].some((name) => this._slotHasContent(name));
+    const hasFooter = ['footer-start', 'footer-end'].some((name) => this._slotHasContent(name));
     this.toggleAttribute('has-header', hasHeader);
     this.toggleAttribute('has-footer', hasFooter);
-  }
+  };
 
   private _slotHasContent(name: string): boolean {
     const slotEl = this.shadowRoot?.querySelector<HTMLSlotElement>(`slot[name="${name}"]`);
-    
+
     return !!slotEl && slotEl.assignedNodes({ flatten: true }).length > 0;
   }
 }

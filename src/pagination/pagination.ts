@@ -270,7 +270,8 @@ class Pagination extends AeicoComponent {
       part: 'summary',
       className: 'summary',
       'aria-live': 'polite',
-      textContent: ps === null ? `1–${this.total} of ${this.total}` : `${start}–${end} of ${this.total}`,
+      textContent:
+        ps === null ? `1–${this.total} of ${this.total}` : `${start}–${end} of ${this.total}`,
     });
   }
 
@@ -296,7 +297,10 @@ class Pagination extends AeicoComponent {
     }
     if (hasContent) {
       for (const node of slotEl.assignedElements({ flatten: true })) {
-        if (node.tagName.toLowerCase() === 'ae-select' && !(node as HTMLElement).dataset.pageSizeBound) {
+        if (
+          node.tagName.toLowerCase() === 'ae-select' &&
+          !(node as HTMLElement).dataset.pageSizeBound
+        ) {
           (node as HTMLElement).dataset.pageSizeBound = 'true';
           node.addEventListener('change', this._handlePageSizeSelectChange);
         }

@@ -193,7 +193,10 @@ class Table extends AeicoComponent {
     if (!body) return [];
     const rows: NormalizedRow[] = [];
     for (const row of body.querySelectorAll(':scope > ae-table-row')) {
-      rows.push({ data: null, cells: [...row.querySelectorAll<HTMLElement>(':scope > ae-table-cell')] });
+      rows.push({
+        data: null,
+        cells: [...row.querySelectorAll<HTMLElement>(':scope > ae-table-cell')],
+      });
     }
 
     return rows;
@@ -225,7 +228,7 @@ class Table extends AeicoComponent {
 
       return toText(av).localeCompare(toText(bv));
     });
-    
+
     return sortOrder === 'desc' ? sorted.reverse() : sorted;
   }
 
@@ -285,7 +288,11 @@ class Table extends AeicoComponent {
     return rows.slice((page - 1) * effective, page * effective);
   }
 
-  private _pagedSliceRows(rows: NormalizedRow[], page: number, size: number | null): NormalizedRow[] {
+  private _pagedSliceRows(
+    rows: NormalizedRow[],
+    page: number,
+    size: number | null,
+  ): NormalizedRow[] {
     if (size === null) return rows;
     const ps = size > 0 ? size : rows.length;
 
@@ -366,12 +373,11 @@ class Table extends AeicoComponent {
             key: `sort-${column.key}`,
             part: 'sort-btn',
             className: 'sort-btn',
-            'aria-sort':
-              isActive
-                ? this.sortOrder === 'asc'
-                  ? 'ascending'
-                  : 'descending'
-                : undefined,
+            'aria-sort': isActive
+              ? this.sortOrder === 'asc'
+                ? 'ascending'
+                : 'descending'
+              : undefined,
             '@click': () => this._handleSortClick(column.key),
           },
           () => {
@@ -381,18 +387,21 @@ class Table extends AeicoComponent {
         );
       });
     } else {
-      th(
-        {
-          key: `th-${column.key}`,
-          part: 'header-cell',
-          className: alignClass,
-          textContent: column.label ?? column.key,
-        },
-      );
+      th({
+        key: `th-${column.key}`,
+        part: 'header-cell',
+        className: alignClass,
+        textContent: column.label ?? column.key,
+      });
     }
   }
 
-  private _renderBodyCell(row: NormalizedRow, column: TableColumn, colIndex: number, rowIndex: number): void {
+  private _renderBodyCell(
+    row: NormalizedRow,
+    column: TableColumn,
+    colIndex: number,
+    rowIndex: number,
+  ): void {
     tags.td(
       {
         key: `td-${colIndex}-${rowIndex}`,
@@ -542,28 +551,35 @@ class Table extends AeicoComponent {
         'body-layout': 'flex-column',
       },
       () => {
-        div({ key: 'expand-wrap', part: 'table-wrap', className: 'table-wrap dialog-table-wrap' }, () => {
-          table({ key: 'expand-table', part: 'table' }, () => {
-            thead({ key: 'head' }, () => {
-              tr({ key: 'head-row' }, () => {
-                for (const column of this._effectiveColumns) this._renderHeaderCell(column);
+        div(
+          { key: 'expand-wrap', part: 'table-wrap', className: 'table-wrap dialog-table-wrap' },
+          () => {
+            table({ key: 'expand-table', part: 'table' }, () => {
+              thead({ key: 'head' }, () => {
+                tr({ key: 'head-row' }, () => {
+                  for (const column of this._effectiveColumns) this._renderHeaderCell(column);
+                });
+              });
+              tbody({ key: 'body' }, () => {
+                const columns = this._effectiveColumns;
+                const rows = this._hasSubElements
+                  ? this._normalizedRows
+                  : this._pagedSliceRows(
+                      this._normalizedRows,
+                      this._dialogPage,
+                      this._dialogPageSize,
+                    );
+                for (const [i, row] of rows.entries()) {
+                  tr({ key: `row-${i}` }, () => {
+                    for (const [j, column] of columns.entries()) {
+                      this._renderExpandCell(row, column, j, i);
+                    }
+                  });
+                }
               });
             });
-            tbody({ key: 'body' }, () => {
-              const columns = this._effectiveColumns;
-              const rows = this._hasSubElements
-                ? this._normalizedRows
-                : this._pagedSliceRows(this._normalizedRows, this._dialogPage, this._dialogPageSize);
-              for (const [i, row] of rows.entries()) {
-                tr({ key: `row-${i}` }, () => {
-                  for (const [j, column] of columns.entries()) {
-                    this._renderExpandCell(row, column, j, i);
-                  }
-                });
-              }
-            });
-          });
-        });
+          },
+        );
 
         if (this._hasSlotPagination && !this._hasSubElements) {
           div({ key: 'expand-footer', className: 'table-footer with-rule' }, () => {
@@ -586,7 +602,9 @@ class Table extends AeicoComponent {
               },
               '@page-size-change': (e: Event) => {
                 if (e.target !== this._dialogPaginationEl) return;
-                this._dialogPageSize = (e as CustomEvent<{ pageSize: number | null }>).detail.pageSize;
+                this._dialogPageSize = (
+                  e as CustomEvent<{ pageSize: number | null }>
+                ).detail.pageSize;
                 this._dialogPage = 1;
                 this.update();
               },
@@ -619,7 +637,8 @@ class Table extends AeicoComponent {
                 '<ae-select-option value="all">All</ae-select-option>';
               select.addEventListener('change', () => {
                 const v = (select as unknown as { value?: string }).value;
-                this._dialogPageSize = v != null && v !== 'all' && !isNaN(Number(v)) ? Number(v) : null;
+                this._dialogPageSize =
+                  v != null && v !== 'all' && !isNaN(Number(v)) ? Number(v) : null;
                 this._dialogPage = 1;
                 this.update();
               });
@@ -643,7 +662,13 @@ class Table extends AeicoComponent {
       if (this.bordered) {
         tags.aeCard({ key: 'card', part: 'card', variant: 'outlined' }, () => {
           if (hasHeaderContent) {
-            span({ key: 'label', slot: 'header-start', part: 'label', className: 'header-label', textContent: this.label });
+            span({
+              key: 'label',
+              slot: 'header-start',
+              part: 'label',
+              className: 'header-label',
+              textContent: this.label,
+            });
             slot({ key: 'user-header-start', name: 'header-start', slot: 'header-start' });
             slot({ key: 'user-header-end', name: 'header-end', slot: 'header-end' });
           } else {
