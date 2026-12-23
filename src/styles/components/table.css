@@ -29,28 +29,6 @@
 
 .table-wrap {
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-  transition: scrollbar-color 0.2s;
-}
-
-.table-wrap:hover {
-  scrollbar-color: rgb(from var(--ae-color-text-muted) r g b / 0.4) transparent;
-}
-
-.table-wrap::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-.table-wrap::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 2px;
-  transition: background 0.2s;
-}
-
-.table-wrap:hover::-webkit-scrollbar-thumb {
-  background: rgb(from var(--ae-color-text-muted) r g b / 0.4);
 }
 
 .table-wrap {
