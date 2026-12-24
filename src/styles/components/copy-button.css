@@ -49,6 +49,19 @@ button:disabled {
 
 slot { display: none; }
 
+:host([has-content]) .icon-copy,
+:host([has-content]) .icon-check { display: none; }
+
+:host([has-content]) slot {
+  display: inline;
+  position: relative;
+  z-index: 1;
+}
+
+:host([has-content]) button {
+  width: auto;
+}
+
 .icon-copy,
 .icon-check {
   position: absolute;
@@ -78,22 +91,29 @@ slot { display: none; }
 
 :host([variant="faint"]) button {
   background: var(--ae-color-subtle);
-  border-color: transparent;
+  border-color: var(--ae-color-border);
   color: var(--ae-color-accent);
 }
 :host([variant="faint"]) button:hover:not(:disabled) {
   background: var(--ae-color-subtle-hover);
+  border-color: var(--ae-color-border-hover);
   color: var(--ae-color-accent-hover);
+}
+:host([variant="faint"]) button:active:not(:disabled) {
+  background: var(--ae-color-subtle-hover);
 }
 
 :host([variant="subtle"]) button {
-  background: transparent;
+  background: var(--ae-color-subtle);
   border-color: transparent;
   color: var(--ae-color-accent);
 }
 :host([variant="subtle"]) button:hover:not(:disabled) {
-  background: var(--ae-color-subtle);
+  background: var(--ae-color-subtle-hover);
   color: var(--ae-color-accent-hover);
+}
+:host([variant="subtle"]) button:active:not(:disabled) {
+  background: var(--ae-color-subtle-hover);
 }
 
 :host([variant="text"]) button {
