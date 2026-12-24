@@ -12,6 +12,31 @@ nav {
   padding: 0;
 }
 
+.summary {
+  margin-right: 8px;
+  color: var(--ae-color-text-muted);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.page-size {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.page-size.page-size-empty {
+  display: none;
+}
+
+/* Match the slotted picker height to the pagination buttons (2em via --select-height,
+   a custom property that inherits into the select's shadow tree). */
+.page-size ::slotted(ae-select) {
+  width: 88px;
+  --select-height: 2em;
+  vertical-align: middle;
+}
+
 button {
   display: inline-flex;
   align-items: center;
@@ -94,7 +119,7 @@ input[part="page-input"] {
   box-sizing: border-box;
   text-align: center;
   border: 1px solid var(--ae-border-subtle);
-  border-radius: var(--ae-border-radius, var(--ae-border-radius));
+  border-radius: var(--ae-border-radius, var(--ae-radius-sm));
   font-size: inherit;
   font-family: inherit;
   color: var(--ae-color-text-main);
@@ -134,75 +159,129 @@ input[part="page-input"]:disabled {
   line-height: 2em;
 }
 
-/* ── Borderless variant ──────────────────────────────────────────────── */
-:host([variant='borderless']) button {
+/* ── Subtle variant (formerly borderless) ─────────────────────────────── */
+:host([variant='subtle']) button {
   border-color: transparent;
 }
 
-:host([variant='borderless']) button:hover:not(:disabled) {
+:host([variant='subtle']) button:hover:not(:disabled) {
   border-color: transparent;
 }
 
-:host([variant='borderless']) button.active {
+:host([variant='subtle']) button.active {
   border-color: transparent;
 }
 
-:host([variant='borderless']) input[part='page-input'] {
+:host([variant='subtle']) input[part='page-input'] {
   border-color: transparent;
 }
 
-:host([variant='borderless']) input[part='page-input']:hover:not(:disabled) {
+:host([variant='subtle']) input[part='page-input']:hover:not(:disabled) {
   border-color: transparent;
 }
 
-:host([variant='borderless']) input[part='page-input']:focus {
+:host([variant='subtle']) input[part='page-input']:focus {
   border-color: var(--ae-border-focus);
 }
 
-/* ── Link variant ────────────────────────────────────────────────────── */
-:host([variant='link']) button {
+/* ── Faint variant ───────────────────────────────────────────────── */
+:host([variant='faint']) button {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ae-color-primary-bg-subtle) 60%, transparent);
+}
+
+:host([variant='faint']) button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--ae-color-primary-bg-subtle);
+}
+
+:host([variant='faint']) button.active {
+  border-color: transparent;
+}
+
+:host([variant='faint']) input[part='page-input'] {
+  border-color: transparent;
+}
+
+:host([variant='faint']) input[part='page-input']:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+:host([variant='faint']) input[part='page-input']:focus {
+  border-color: var(--ae-border-focus);
+}
+
+/* ── Filled variant ─────────────────────────────────────────────── */
+:host([variant='filled']) button {
+  border-color: transparent;
+  background: var(--ae-color-primary-bg-subtle);
+}
+
+:host([variant='filled']) button:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ae-color-primary-bg-subtle), var(--ae-color-primary) 15%);
+}
+
+:host([variant='filled']) button.active {
+  border-color: transparent;
+}
+
+:host([variant='filled']) input[part='page-input'] {
+  border-color: transparent;
+}
+
+:host([variant='filled']) input[part='page-input']:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+:host([variant='filled']) input[part='page-input']:focus {
+  border-color: var(--ae-border-focus);
+}
+
+/* ── Text variant (formerly link) ───────────────────────────────── */
+:host([variant='text']) button {
   border-color: transparent;
   background: transparent;
 }
 
-:host([variant='link']) button:hover:not(:disabled) {
+:host([variant='text']) button:hover:not(:disabled) {
   border-color: transparent;
   background: transparent;
   color: var(--ae-color-primary);
 }
 
-:host([variant='link']) button:active:not(:disabled) {
+:host([variant='text']) button:active:not(:disabled) {
   background: transparent;
 }
 
-:host([variant='link']) button:focus-visible {
+:host([variant='text']) button:focus-visible {
   border-color: transparent;
 }
 
-:host([variant='link']) button.active {
+:host([variant='text']) button.active {
   background: transparent;
   border-color: transparent;
   color: var(--ae-color-primary);
   font-weight: 600;
 }
 
-:host([variant='link']) button.active:hover:not(:disabled) {
+:host([variant='text']) button.active:hover:not(:disabled) {
   background: transparent;
   color: var(--ae-color-primary);
 }
 
-:host([variant='link']) input[part='page-input'] {
+:host([variant='text']) input[part='page-input'] {
   border-color: transparent;
   border-bottom-color: var(--ae-border-subtle);
   border-radius: var(--ae-border-radius, var(--ae-radius-sm));
 }
 
-:host([variant='link']) input[part='page-input']:hover:not(:disabled) {
+:host([variant='text']) input[part='page-input']:hover:not(:disabled) {
   border-color: transparent;
   border-bottom-color: var(--ae-border-default);
 }
 
-:host([variant='link']) input[part='page-input']:focus {
+:host([variant='text']) input[part='page-input']:focus {
   border-color: transparent;
   border-bottom-color: var(--ae-border-focus);
   box-shadow: none;

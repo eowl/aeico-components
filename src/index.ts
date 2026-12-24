@@ -71,6 +71,8 @@ export { default as Tooltip } from './tooltip';
 export { default as Pagination } from './pagination';
 export { Tree, TreeItem } from './tree';
 export { List, ListItem } from './list';
+export { default as Table } from './table';
+export { TableHead, TableBody, TableRow, TableHeadCell, TableCell } from './table';
 
 // Component types
 export type { SelectProps, SelectOption, SelectOptions, SelectOptionValue } from './select';
@@ -135,3 +137,11 @@ export type {
   ListSelectDetail,
   ParentListLike,
 } from './list';
+export type {
+  TableProps,
+  TableColumn,
+  TableColumnAlign,
+  SortOrder,
+  TableSortDetail,
+  TablePageDetail,
+} from './table';

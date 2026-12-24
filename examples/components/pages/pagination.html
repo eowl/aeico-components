@@ -54,9 +54,9 @@
       </div>
 
       <div class="demo-group">
-        <label>Simple mode - page input instead of numbered buttons</label>
-        <ae-pagination total="100" page-size="10" simple></ae-pagination>
-        <ae-pagination total="100" page-size="10" simple show-first-last></ae-pagination>
+        <label>mode="input" - page input instead of numbered buttons</label>
+        <ae-pagination total="100" page-size="10" mode="input"></ae-pagination>
+        <ae-pagination total="100" page-size="10" mode="input" show-first-last></ae-pagination>
       </div>
 
       <div class="demo-group">
@@ -82,21 +82,55 @@
       <div class="demo-group">
         <label>Disabled</label>
         <ae-pagination total="100" page-size="10" page="3" disabled></ae-pagination>
-        <ae-pagination total="100" page-size="10" page="3" simple disabled></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" mode="input" disabled></ae-pagination>
       </div>
 
       <div class="demo-group">
-        <label>Borderless</label>
-        <ae-pagination total="100" page-size="10" page="3" variant="borderless"></ae-pagination>
-        <ae-pagination total="100" page-size="10" page="3" show-first-last variant="borderless"></ae-pagination>
-        <ae-pagination total="100" page-size="10" page="3" simple variant="borderless"></ae-pagination>
+        <label>Subtle - borderless buttons</label>
+        <ae-pagination total="100" page-size="10" page="3" variant="subtle"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" show-first-last variant="subtle"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" mode="input" variant="subtle"></ae-pagination>
       </div>
 
       <div class="demo-group">
-        <label>Link</label>
-        <ae-pagination total="100" page-size="10" page="3" variant="link"></ae-pagination>
-        <ae-pagination total="100" page-size="10" page="3" show-first-last variant="link"></ae-pagination>
-        <ae-pagination total="100" page-size="10" page="3" simple variant="link"></ae-pagination>
+        <label>Faint - faint tinted background</label>
+        <ae-pagination total="100" page-size="10" page="3" variant="faint"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" show-first-last variant="faint"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" mode="input" variant="faint"></ae-pagination>
+      </div>
+
+      <div class="demo-group">
+        <label>Filled - tinted filled buttons</label>
+        <ae-pagination total="100" page-size="10" page="3" variant="filled"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" show-first-last variant="filled"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" mode="input" variant="filled"></ae-pagination>
+      </div>
+
+      <div class="demo-group">
+        <label>Outlined - bordered buttons</label>
+        <ae-pagination total="100" page-size="10" page="3" variant="outlined"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" show-first-last variant="outlined"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" mode="input" variant="outlined"></ae-pagination>
+      </div>
+
+      <div class="demo-group">
+        <label>Text - plain text links</label>
+        <ae-pagination total="100" page-size="10" page="3" variant="text"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" show-first-last variant="text"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" mode="input" variant="text"></ae-pagination>
+      </div>
+
+      <div class="demo-group">
+        <label>mode="simple" - icon-only navigation, no page numbers</label>
+        <ae-pagination total="100" page-size="10" page="3" variant="subtle" mode="simple"></ae-pagination>
+        <ae-pagination total="100" page-size="10" page="3" variant="subtle" mode="simple" show-first-last></ae-pagination>
+      </div>
+
+      <div class="demo-group">
+        <label>Summary - range label before the buttons</label>
+        <ae-pagination total="200" page-size="10" page="2" summary></ae-pagination>
+        <ae-pagination total="200" page-size="10" page="2" summary show-first-last></ae-pagination>
+        <ae-pagination total="200" page-size="10" page="2" summary mode="input"></ae-pagination>
       </div>
 
       <div class="demo-group">
@@ -130,6 +164,22 @@
       </div>
 
       <div class="demo-group">
+        <label>page-size slot - rows-per-page picker (ae-select)</label>
+        <ae-pagination id="with-picker" total="200" page-size="10" summary>
+          <ae-select slot="page-size">
+            <ae-select-option value="5">5</ae-select-option>
+            <ae-select-option value="10">10</ae-select-option>
+            <ae-select-option value="25">25</ae-select-option>
+            <ae-select-option value="50">50</ae-select-option>
+            <ae-select-option value="all">All</ae-select-option>
+          </ae-select>
+        </ae-pagination>
+        <p id="picker-display" style="color: var(--ae-color-text-muted); font-size: 0.875rem; margin: 6px 0 0;">
+          Rows per page: 10
+        </p>
+      </div>
+
+      <div class="demo-group">
         <label>Interactive - listen for <code>change</code> event</label>
         <ae-pagination id="interactive" total="300" page-size="15" page="1"></ae-pagination>
         <p id="page-display" style="color: var(--ae-color-text-muted); font-size: 0.875rem; margin: 6px 0 0;">Current page: 1</p>
@@ -149,6 +199,8 @@
     // Log all change events from any ae-pagination on the page
     document.querySelectorAll('ae-pagination').forEach(el => {
       el.addEventListener('change', (e) => {
+        // Ignore change events bubbling from slotted children (e.g. ae-select).
+        if (e.target !== el || e.detail?.page == null) return;
         const log = document.getElementById('event-log');
         const entry = document.createElement('div');
         entry.textContent = `change - page: ${e.detail.page}`;
@@ -160,7 +212,23 @@
     const interactive = document.getElementById('interactive');
     const display = document.getElementById('page-display');
     interactive.addEventListener('change', (e) => {
+      if (e.detail?.page == null) return;
       display.textContent = `Current page: ${e.detail.page}`;
+    });
+
+    // page-size picker demo
+    const picker = document.getElementById('with-picker');
+    const pickerSelect = picker.querySelector('ae-select[slot="page-size"]');
+    const pickerDisplay = document.getElementById('picker-display');
+    pickerSelect.addEventListener('change', (e) => {
+      const ps = e.detail?.pageSize;
+      pickerDisplay.textContent = `Rows per page: ${ps === null ? 'All' : ps}`;
+    });
+    picker.addEventListener('page-size-change', (e) => {
+      const log = document.getElementById('event-log');
+      const entry = document.createElement('div');
+      entry.textContent = `page-size-change - pageSize: ${e.detail.pageSize === null ? 'all' : e.detail.pageSize}`;
+      log.prepend(entry);
     });
   </script>
 </body>

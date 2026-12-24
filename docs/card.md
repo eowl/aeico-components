@@ -25,14 +25,16 @@ import 'aeico-components';
 
 ### With header and footer
 
+Each header/footer is split into a `start` section (left) and an `end` section
+(right). Either section makes the header/footer visible.
+
 ```html
 <ae-card>
-  <div slot="header">Card Title</div>
+  <div slot="header-start">Card Title</div>
+  <ae-icon-button slot="header-end" icon="more" aria-label="More"></ae-icon-button>
   <p>Body content goes here.</p>
-  <div slot="footer">
-    <ae-button size="sm" color="primary">Confirm</ae-button>
-    <ae-button size="sm" variant="text">Cancel</ae-button>
-  </div>
+  <div slot="footer-start">Last updated 2 min ago</div>
+  <ae-button slot="footer-end" size="sm" color="primary">Confirm</ae-button>
 </ae-card>
 ```
 
@@ -73,8 +75,12 @@ import 'aeico-components';
 | Name | Description |
 |------|-------------|
 | (default) | Card body content. |
-| `header` | Content rendered in the card header (hidden when empty). |
-| `footer` | Content rendered in the card footer (hidden when empty). |
+| `header-start` | Left section of the header (e.g. title, subtitle). |
+| `header-end` | Right section of the header (e.g. action buttons). |
+| `footer-start` | Left section of the footer (e.g. caption, status text). |
+| `footer-end` | Right section of the footer (e.g. action buttons). |
+
+The header/footer becomes visible when either of its sections has content.
 
 ## CSS Custom Properties
 

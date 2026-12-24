@@ -38,6 +38,8 @@ class Dialog extends AeicoComponent {
         {
           '@click': this._handleDialogClick,
           '@close': this._handleNativeClose,
+          // Marker for explicit sizing: relaxes the default max-width cap in css.
+          'has-custom-size': this.width || this.height ? '' : undefined,
           style: {
             width: this.width || '',
             height: this.height || '',

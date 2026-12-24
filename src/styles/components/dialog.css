@@ -16,6 +16,12 @@ dialog {
   overflow: hidden;
 }
 
+/* Explicit width/height props relax the default size caps. */
+dialog[has-custom-size] {
+  max-width: 94vw;
+  max-height: 94vh;
+}
+
 dialog[open] {
   display: flex;
   animation: dialog-slide-in 0.2s ease;

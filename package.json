@@ -15,6 +15,7 @@
     "./styles/variables.css": "./src/styles/variables.css",
     "./styles/layout.css": "./src/styles/layout.css",
     "./styles/radius.css": "./src/styles/radius.css",
+    "./styles/fouc.css": "./src/styles/fouc.css",
     "./styles/variables": {
       "types": "./dist/types/styles/variables.d.ts",
       "import": "./dist/styles/variables.js",

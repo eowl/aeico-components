@@ -17,29 +17,42 @@ class Card extends AeicoComponent {
   accessor variant: CardVariant = 'filled';
 
   protected render() {
-    return html(({ div, header, footer, slot }) => {
+    return html(({ div, header, footer, slot, span }) => {
       div({ className: 'card', part: 'card' }, () => {
         header({ className: 'header', part: 'header' }, () => {
-          slot({ name: 'header', '@slotchange': (e: Event) => this._onHeaderSlotChange(e) });
+          span({ className: 'start' }, () => {
+            slot({ name: 'header-start', '@slotchange': this._onSectionSlotChange });
+          });
+          span({ className: 'end' }, () => {
+            slot({ name: 'header-end', '@slotchange': this._onSectionSlotChange });
+          });
         });
         div({ className: 'body', part: 'body' }, () => {
           slot();
         });
         footer({ className: 'footer', part: 'footer' }, () => {
-          slot({ name: 'footer', '@slotchange': (e: Event) => this._onFooterSlotChange(e) });
+          span({ className: 'start' }, () => {
+            slot({ name: 'footer-start', '@slotchange': this._onSectionSlotChange });
+          });
+          span({ className: 'end' }, () => {
+            slot({ name: 'footer-end', '@slotchange': this._onSectionSlotChange });
+          });
         });
       });
     });
   }
 
-  private _onHeaderSlotChange(e: Event) {
-    const slot = e.target as HTMLSlotElement;
-    this.toggleAttribute('has-header', slot.assignedNodes({ flatten: true }).length > 0);
-  }
+  private _onSectionSlotChange = (): void => {
+    const hasHeader = ['header-start', 'header-end'].some((name) => this._slotHasContent(name));
+    const hasFooter = ['footer-start', 'footer-end'].some((name) => this._slotHasContent(name));
+    this.toggleAttribute('has-header', hasHeader);
+    this.toggleAttribute('has-footer', hasFooter);
+  };
 
-  private _onFooterSlotChange(e: Event) {
-    const slot = e.target as HTMLSlotElement;
-    this.toggleAttribute('has-footer', slot.assignedNodes({ flatten: true }).length > 0);
+  private _slotHasContent(name: string): boolean {
+    const slotEl = this.shadowRoot?.querySelector<HTMLSlotElement>(`slot[name="${name}"]`);
+
+    return !!slotEl && slotEl.assignedNodes({ flatten: true }).length > 0;
   }
 }
 
