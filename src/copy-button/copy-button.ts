@@ -61,6 +61,20 @@ class CopyButton extends AeicoComponent {
       .trim();
   }
 
+  private _hasContent(): boolean {
+    const nodes = this._slotElement?.assignedNodes({ flatten: true }) ?? [];
+
+    return nodes.some((n) => {
+      if (n.nodeType === Node.ELEMENT_NODE) return true;
+
+      return (n.textContent ?? '').trim().length > 0;
+    });
+  }
+
+  private _updateHasContent = () => {
+    this.toggleAttribute('has-content', this._hasContent());
+  };
+
   private _handleClick = () => {
     if (this.disabled) return;
 
@@ -129,7 +143,7 @@ class CopyButton extends AeicoComponent {
               span({ className: 'icon-check' }, () => {
                 aeIcon({ name: getInternalName('check'), size: this.size });
               });
-              this._slotElement = slot();
+              this._slotElement = slot({ '@slotchange': this._updateHasContent });
             },
           );
         },

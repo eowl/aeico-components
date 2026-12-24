@@ -94,6 +94,17 @@
       </div>
 
       <div class="demo-group">
+        <label>plain text mode (slot content)</label>
+        <div class="demo-row">
+          <ae-copy-button text="Copy me" color="primary">Copy me</ae-copy-button>
+          <ae-copy-button variant="outlined" color="secondary" text="Copy value">Copy value</ae-copy-button>
+          <ae-copy-button variant="faint" color="success" text="Copy">Copy</ae-copy-button>
+          <ae-copy-button variant="text" color="danger" text="Copy">Copy</ae-copy-button>
+          <ae-copy-button disabled text="Disabled">Disabled</ae-copy-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
         <label>custom duration (500ms)</label>
         <div class="demo-row">
           <ae-copy-button text="Quick feedback" color="success" duration="500" title="Reverts in 500ms"></ae-copy-button>
