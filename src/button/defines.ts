@@ -8,5 +8,5 @@ export type ButtonColor =
   | 'info'
   | 'light'
   | 'dark';
-export type ButtonVariant = 'filled' | 'outlined' | 'faint' | 'subtle' | 'text';
+export type ButtonVariant = 'filled' | 'outlined' | 'surface' | 'subtle' | 'text';
 export type ButtonSize = '3xs' | '2xs' | 'xs' | 'sm' | 'md' | 'lg';

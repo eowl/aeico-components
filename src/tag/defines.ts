@@ -8,5 +8,5 @@ export type TagColor =
   | 'info'
   | 'light'
   | 'dark';
-export type TagVariant = 'filled' | 'outlined' | 'faint' | 'subtle' | 'text';
+export type TagVariant = 'filled' | 'outlined' | 'surface' | 'subtle' | 'text';
 export type TagSize = '3xs' | '2xs' | 'xs' | 'sm' | 'md' | 'lg';
