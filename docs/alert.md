@@ -35,7 +35,7 @@ import 'aeico-components';
 
 ```html
 <ae-alert color="info" variant="subtle">Subtle (default)</ae-alert>
-<ae-alert color="info" variant="surface">Faint</ae-alert>
+<ae-alert color="info" variant="surface">Surface</ae-alert>
 <ae-alert color="info" variant="filled">Filled</ae-alert>
 <ae-alert color="info" variant="outlined">Outlined</ae-alert>
 ```

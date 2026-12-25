@@ -46,7 +46,7 @@ import 'aeico-components';
 
 ```html
 <ae-detail summary="Subtle"   color="primary" variant="subtle">...</ae-detail>
-<ae-detail summary="Faint"    color="primary" variant="surface">...</ae-detail>
+<ae-detail summary="Surface"    color="primary" variant="surface">...</ae-detail>
 <ae-detail summary="Filled"   color="primary" variant="filled">...</ae-detail>
 <ae-detail summary="Outlined" color="primary" variant="outlined">...</ae-detail>
 ```

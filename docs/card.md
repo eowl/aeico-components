@@ -50,7 +50,7 @@ Each header/footer is split into a `start` section (left) and an `end` section
 
 ```html
 <ae-card color="primary" variant="subtle">Subtle (default)</ae-card>
-<ae-card color="primary" variant="surface">Faint</ae-card>
+<ae-card color="primary" variant="surface">Surface</ae-card>
 <ae-card color="primary" variant="filled">Filled</ae-card>
 <ae-card color="primary" variant="outlined">Outlined</ae-card>
 ```

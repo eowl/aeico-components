@@ -49,7 +49,7 @@ The header text follows the colour emphasis token (`--ae-color-text-subtle`); bo
 
 ```html
 <ae-callout color="primary" variant="subtle">Subtle</ae-callout>
-<ae-callout color="primary" variant="surface">Faint</ae-callout>
+<ae-callout color="primary" variant="surface">Surface</ae-callout>
 <ae-callout color="primary">Filled (default)</ae-callout>
 <ae-callout color="primary" variant="outlined">Outlined</ae-callout>
 <ae-callout color="primary" variant="plain">Text</ae-callout>

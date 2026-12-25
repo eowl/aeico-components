@@ -40,7 +40,7 @@ import 'aeico-components';
 ```html
 <ae-button color="primary" variant="filled">Filled</ae-button>
 <ae-button color="primary" variant="outlined">Outlined</ae-button>
-<ae-button color="primary" variant="surface">Faint</ae-button>
+<ae-button color="primary" variant="surface">Surface</ae-button>
 <ae-button color="primary" variant="subtle">Subtle</ae-button>
 <ae-button color="primary" variant="plain">Text</ae-button>
 ```

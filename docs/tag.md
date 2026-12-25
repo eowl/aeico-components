@@ -37,7 +37,7 @@ import 'aeico-components';
 ```html
 <ae-tag color="primary" variant="filled">Filled</ae-tag>
 <ae-tag color="primary" variant="outlined">Outlined</ae-tag>
-<ae-tag color="primary" variant="surface">Faint</ae-tag>
+<ae-tag color="primary" variant="surface">Surface</ae-tag>
 <ae-tag color="primary" variant="subtle">Subtle</ae-tag>
 ```
 

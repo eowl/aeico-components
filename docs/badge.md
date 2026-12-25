@@ -40,7 +40,7 @@ import 'aeico-components';
 ```html
 <ae-badge color="primary" variant="filled">Filled</ae-badge>
 <ae-badge color="primary" variant="outlined">Outlined</ae-badge>
-<ae-badge color="primary" variant="surface">Faint</ae-badge>
+<ae-badge color="primary" variant="surface">Surface</ae-badge>
 <ae-badge color="primary" variant="subtle">Subtle</ae-badge>
 <ae-badge color="primary" variant="plain">Text</ae-badge>
 ```
