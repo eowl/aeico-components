@@ -1,5 +1,8 @@
+import type { ButtonVariant } from '../button/defines';
+
+export type CopyButtonVariant = Exclude<ButtonVariant, 'filled'> | 'surface' | 'link';
+
 export type {
   ButtonColor as CopyButtonColor,
-  ButtonVariant as CopyButtonVariant,
   ButtonSize as CopyButtonSize,
 } from '../button/defines';

@@ -30,7 +30,7 @@
   color:        var(--ae-color-accent);
 }
 
-:host([variant="faint"]) .badge {
+:host([variant="surface"]) .badge {
   background:   var(--ae-color-bg-subtle);
   border-color: var(--ae-color-border-subtle);
   color:        var(--ae-color-text-subtle);

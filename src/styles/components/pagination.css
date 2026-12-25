@@ -185,29 +185,29 @@ input[part="page-input"]:disabled {
 }
 
 /* ── Faint variant ───────────────────────────────────────────────── */
-:host([variant='faint']) button {
+:host([variant='surface']) button {
   border-color: transparent;
   background: color-mix(in srgb, var(--ae-color-primary-bg-subtle) 60%, transparent);
 }
 
-:host([variant='faint']) button:hover:not(:disabled) {
+:host([variant='surface']) button:hover:not(:disabled) {
   border-color: transparent;
   background: var(--ae-color-primary-bg-subtle);
 }
 
-:host([variant='faint']) button.active {
+:host([variant='surface']) button.active {
   border-color: transparent;
 }
 
-:host([variant='faint']) input[part='page-input'] {
+:host([variant='surface']) input[part='page-input'] {
   border-color: transparent;
 }
 
-:host([variant='faint']) input[part='page-input']:hover:not(:disabled) {
+:host([variant='surface']) input[part='page-input']:hover:not(:disabled) {
   border-color: transparent;
 }
 
-:host([variant='faint']) input[part='page-input']:focus {
+:host([variant='surface']) input[part='page-input']:focus {
   border-color: var(--ae-border-focus);
 }
 

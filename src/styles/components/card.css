@@ -10,7 +10,7 @@
   overflow: hidden;
 }
 
-:host([variant="faint"]) .card {
+:host([variant="surface"]) .card {
   border-color: var(--ae-color-border-subtle);
   background: var(--ae-color-bg-subtle);
   color: var(--ae-color-text-subtle);
@@ -75,11 +75,11 @@
   border-top: 1px solid var(--ae-color-border-subtle);
 }
 
-:host([variant="faint"][has-header]) .header {
+:host([variant="surface"][has-header]) .header {
   border-bottom-color: var(--ae-color-border-subtle);
 }
 
-:host([variant="faint"][has-footer]) .footer {
+:host([variant="surface"][has-footer]) .footer {
   border-top-color: var(--ae-color-border-subtle);
 }
 

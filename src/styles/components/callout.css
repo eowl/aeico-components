@@ -14,7 +14,7 @@
   padding: 12px 16px;
 }
 
-:host([variant="faint"]) .callout {
+:host([variant="surface"]) .callout {
   border-color: var(--ae-color-border-subtle);
   background: var(--ae-color-bg-subtle);
   color: var(--ae-color-text-subtle);

@@ -36,12 +36,12 @@
   border-bottom: 1px solid var(--ae-border-hover);
 }
 
-:host([variant="faint"]) {
+:host([variant="surface"]) {
   border-color: var(--ae-border-default);
   background: var(--ae-border-subtle);
 }
 
-:host([variant="faint"]) [part="tab-nav"] {
+:host([variant="surface"]) [part="tab-nav"] {
   border-bottom: 1px solid var(--ae-border-default);
 }
 
