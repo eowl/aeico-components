@@ -131,12 +131,3 @@ slot { display: none; }
 :host([variant="plain"]) button:active:not(:disabled) {
   background: var(--ae-color-subtle-hover);
 }
-
-:host([variant="link"]) button {
-  background: transparent;
-  border-color: transparent;
-  color: var(--ae-color-accent);
-}
-:host([variant="link"]) button:hover:not(:disabled) {
-  color: var(--ae-color-accent-hover);
-}
