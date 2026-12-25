@@ -29,8 +29,6 @@ nav {
   display: none;
 }
 
-/* Match the slotted picker height to the pagination buttons (2em via --select-height,
-   a custom property that inherits into the select's shadow tree). */
 .page-size ::slotted(ae-select) {
   width: 88px;
   --select-height: 2em;
@@ -78,18 +76,13 @@ button:disabled {
   cursor: not-allowed;
 }
 
-button.active {
+button.active,
+button.active:hover:not(:disabled) {
   background: var(--ae-color-primary);
   border-color: var(--ae-color-primary);
   color: white;
   font-weight: 600;
   cursor: default;
-}
-
-button.active:hover:not(:disabled) {
-  background: var(--ae-color-primary-hover);
-  border-color: var(--ae-color-primary-hover);
-  color: white;
 }
 
 button.nav-btn {
@@ -159,7 +152,6 @@ input[part="page-input"]:disabled {
   line-height: 2em;
 }
 
-/* ── Subtle variant (formerly borderless) ─────────────────────────────── */
 :host([variant='subtle']) button {
   border-color: transparent;
 }
@@ -184,46 +176,21 @@ input[part="page-input"]:disabled {
   border-color: var(--ae-border-focus);
 }
 
-/* ── Faint variant ───────────────────────────────────────────────── */
-:host([variant='surface']) button {
+:host([variant='filled']) button {
   border-color: transparent;
   background: color-mix(in srgb, var(--ae-color-primary-bg-subtle) 60%, transparent);
 }
 
-:host([variant='surface']) button:hover:not(:disabled) {
-  border-color: transparent;
-  background: var(--ae-color-primary-bg-subtle);
-}
-
-:host([variant='surface']) button.active {
-  border-color: transparent;
-}
-
-:host([variant='surface']) input[part='page-input'] {
-  border-color: transparent;
-}
-
-:host([variant='surface']) input[part='page-input']:hover:not(:disabled) {
-  border-color: transparent;
-}
-
-:host([variant='surface']) input[part='page-input']:focus {
-  border-color: var(--ae-border-focus);
-}
-
-/* ── Filled variant ─────────────────────────────────────────────── */
-:host([variant='filled']) button {
-  border-color: transparent;
-  background: var(--ae-color-primary-bg-subtle);
-}
-
 :host([variant='filled']) button:hover:not(:disabled) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--ae-color-primary-bg-subtle), var(--ae-color-primary) 15%);
+  background: var(--ae-color-primary-bg-subtle);
 }
 
-:host([variant='filled']) button.active {
+:host([variant='filled']) button.active,
+:host([variant='filled']) button.active:hover:not(:disabled) {
   border-color: transparent;
+  background: var(--ae-color-primary);
+  color: white;
 }
 
 :host([variant='filled']) input[part='page-input'] {
@@ -238,7 +205,6 @@ input[part="page-input"]:disabled {
   border-color: var(--ae-border-focus);
 }
 
-/* ── Text variant (formerly link) ───────────────────────────────── */
 :host([variant='plain']) button {
   border-color: transparent;
   background: transparent;
@@ -263,11 +229,6 @@ input[part="page-input"]:disabled {
   border-color: transparent;
   color: var(--ae-color-primary);
   font-weight: 600;
-}
-
-:host([variant='plain']) button.active:hover:not(:disabled) {
-  background: transparent;
-  color: var(--ae-color-primary);
 }
 
 :host([variant='plain']) input[part='page-input'] {

@@ -3,6 +3,7 @@ import type { InferProps } from 'aeico';
 import AeicoComponent from '../aeico-component';
 import styleVariables from '../styles/variables.css';
 import sizeCSS from '../styles/size.css';
+import colorCSS from '../styles/color.css';
 import paginationStyle from '../styles/components/pagination.css';
 import type { PaginationSize, PaginationMode, PaginationVariant } from './defines';
 import { getInternalName } from '../utils/icon';
@@ -23,7 +24,7 @@ type PageItem = number | 'ellipsis-start' | 'ellipsis-end';
  * @prop {boolean} disabled - Disables all interactive controls.
  * @prop {'numbers'|'input'|'simple'} mode - Middle section display mode. `numbers` (default) shows page number buttons; `input` shows a page number input with a "/ N" total label; `simple` shows only icon navigation buttons (prev/next, plus first/last with showFirstLast) with no numbers or input.
  * @prop {boolean} showFirstLast - Show dedicated first-page and last-page jump buttons.
- * @prop {'subtle'|'surface'|'filled'|'outlined'|'text'} variant - Visual variant. `subtle` removes borders; `surface` adds a surface tinted background; `filled` fills buttons with a tinted background; `outlined` keeps bordered buttons (default look); `plain` renders page numbers as plain text links.
+ * @prop {'subtle'|'filled'|'outlined'|'plain'} variant - Visual variant. `subtle` removes borders; `filled` adds a tinted background; `outlined` keeps bordered buttons (default look); `plain` renders page numbers as plain text links.
  * @prop {boolean} summary - Shows a "start-end of total" range label (e.g. "11-20 of 200") before the page buttons. Based on the current page, pageSize and total.
  * @prop {number|null} requestedPageSize - Effective page size. When the `page-size` slot has content, this mirrors the selected value (a number, or null for "all"). Otherwise it returns `pageSize`.
  *
@@ -53,7 +54,7 @@ type PageItem = number | 'ellipsis-start' | 'ellipsis-end';
  * ```
  */
 class Pagination extends AeicoComponent {
-  protected static styles = [styleVariables, sizeCSS, paginationStyle];
+  protected static styles = [styleVariables, sizeCSS, colorCSS, paginationStyle];
 
   @prop({ type: Number })
   accessor page: number = 1;
