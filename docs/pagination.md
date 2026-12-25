@@ -79,7 +79,7 @@ import 'aeico-components';
 <ae-pagination total="100" variant="subtle"></ae-pagination>
 <ae-pagination total="100" variant="surface"></ae-pagination>
 <ae-pagination total="100" variant="filled"></ae-pagination>
-<ae-pagination total="100" variant="text"></ae-pagination>
+<ae-pagination total="100" variant="plain"></ae-pagination>
 ```
 
 ### `summary` - range label before the buttons
@@ -150,7 +150,7 @@ Slot any content (typically an `ae-select`) after the navigation buttons. When t
 | `disabled` | `boolean` | `false` | Disables all controls. |
 | `mode` | `'numbers' \| 'input' \| 'simple'` | `'numbers'` | Middle section style. `numbers`: page number buttons; `input`: page number input with total; `icons`: icon-only navigation. |
 | `showFirstLast` | `boolean` | `false` | Adds dedicated first-page and last-page buttons. |
-| `variant` | `'subtle' \| 'surface' \| 'filled' \| 'outlined' \| 'text'` | - | Visual style of buttons. |
+| `variant` | `'subtle' \| 'surface' \| 'filled' \| 'outlined' \| 'plain'` | - | Visual style of buttons. |
 | `summary` | `boolean` | `false` | Shows a "start-end of total" range label before the buttons. |
 
 ## Slots

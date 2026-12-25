@@ -13,7 +13,7 @@ afterEach(() => unmountAll())
 
 describe('Pagination variant and mode', () => {
   describe('variant', () => {
-    for (const variant of ['subtle', 'surface', 'filled', 'outlined', 'text'] as const) {
+    for (const variant of ['subtle', 'surface', 'filled', 'outlined', 'plain'] as const) {
       it(`sets variant="${variant}" via attribute`, async () => {
         const el = await mount<Pagination>(`<ae-pagination total="100" variant="${variant}"></ae-pagination>`)
         await updated()

@@ -54,11 +54,11 @@
   border-bottom: 1px solid transparent;
 }
 
-:host([variant="text"]) {
+:host([variant="plain"]) {
   border-color: transparent;
   background: transparent;
 }
 
-:host([variant="text"]) [part="tab-nav"] {
+:host([variant="plain"]) [part="tab-nav"] {
   border-bottom: 1px solid transparent;
 }

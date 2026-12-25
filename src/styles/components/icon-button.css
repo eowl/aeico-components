@@ -76,18 +76,18 @@ button:disabled {
   background: var(--ae-color-subtle-hover);
 }
 
-:host([variant="text"]) button {
+:host([variant="plain"]) button {
   background:   transparent;
   border-color: transparent;
   color:        var(--ae-color-accent);
 }
 
-:host([variant="text"]) button:hover:not(:disabled) {
+:host([variant="plain"]) button:hover:not(:disabled) {
   background: var(--ae-color-subtle);
   color:      var(--ae-color-accent-hover);
 }
 
-:host([variant="text"]) button:active:not(:disabled) {
+:host([variant="plain"]) button:active:not(:disabled) {
   background: var(--ae-color-subtle-hover);
 }
 

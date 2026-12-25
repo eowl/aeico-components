@@ -85,7 +85,7 @@ class Tabs extends AeicoComponent {
   }
 
   private _syncVariant() {
-    const variant = this.variant ?? 'text';
+    const variant = this.variant ?? 'plain';
     this.setAttribute('variant', variant);
     for (const tab of this._tabs) {
       tab.setAttribute('variant', variant);

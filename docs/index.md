@@ -156,7 +156,7 @@ Most components accept a `size` attribute:
 
 Button-like components accept a `variant` attribute:
 
-`filled` `outlined` `surface` `subtle` `text`
+`filled` `outlined` `surface` `subtle` `plain`
 
 ### CSS Parts
 

@@ -507,7 +507,7 @@ class Table extends AeicoComponent {
    *
    * ```html
    * <ae-table id="t" bordered label="Users">
-   *   <ae-button slot="header-end" variant="text"
+   *   <ae-button slot="header-end" variant="plain"
    *     @click="${() => document.getElementById('t').expand()}">
    *     <ae-icon name="maximize"></ae-icon>
    *   </ae-button>

@@ -1,4 +1,4 @@
-export type CardVariant = 'subtle' | 'surface' | 'filled' | 'outlined' | 'text';
+export type CardVariant = 'subtle' | 'surface' | 'filled' | 'outlined' | 'plain';
 export type CardColor =
   | 'default'
   | 'primary'

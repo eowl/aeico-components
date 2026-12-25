@@ -118,7 +118,7 @@ Stacks buttons vertically instead of side by side. Works with `compact`, `block`
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | - | Propagated to all child buttons. |
-| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'text'` | - | Propagated to all child buttons. |
+| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'plain'` | - | Propagated to all child buttons. |
 | `size` | `'3xs' \| '2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | - | Propagated to all child buttons. |
 | `compact` | `boolean` | `false` | Removes gaps between buttons and joins their borders. |
 | `block` | `boolean` | `false` | Makes the group full-width. |

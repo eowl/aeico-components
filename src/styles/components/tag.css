@@ -40,7 +40,7 @@
   color:        var(--ae-color-text-subtle);
 }
 
-:host([variant="text"]) .tag {
+:host([variant="plain"]) .tag {
   background:   transparent;
   border-color: transparent;
   color:        var(--ae-color-accent);

@@ -42,7 +42,7 @@ import 'aeico-components';
 <ae-button color="primary" variant="outlined">Outlined</ae-button>
 <ae-button color="primary" variant="surface">Faint</ae-button>
 <ae-button color="primary" variant="subtle">Subtle</ae-button>
-<ae-button color="primary" variant="text">Text</ae-button>
+<ae-button color="primary" variant="plain">Text</ae-button>
 ```
 
 ### `size`
@@ -130,7 +130,7 @@ Notes:
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | `'default'` | Semantic colour theme. |
-| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'text'` | `'filled'` | Visual style. |
+| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'plain'` | `'filled'` | Visual style. |
 | `size` | `'3xs' \| '2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Button size. |
 | `disabled` | `boolean` | `false` | Disables the button. Also removes `href` when rendered as an anchor. |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Native button type for form integration. Ignored when `href` is set. |
@@ -164,7 +164,7 @@ Button appearance is driven by the global `--ae-color-*` design tokens. Set the 
 | `--ae-color-on-solid` | Text colour for `filled` variant. |
 | `--ae-color-border` | Border colour for `outlined` / `surface` variants. |
 | `--ae-color-border-hover` | Border colour on hover. |
-| `--ae-color-accent` | Text colour for `outlined` / `surface` / `text` variants. |
+| `--ae-color-accent` | Text colour for `outlined` / `surface` / `plain` variants. |
 | `--ae-color-accent-hover` | Text colour on hover. |
 | `--ae-color-subtle` | Background for `subtle` / `surface` variants. |
 | `--ae-color-subtle-hover` | Background on hover for `subtle` / `surface` variants. |

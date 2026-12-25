@@ -52,7 +52,7 @@ describe('List', () => {
       expect(el.getAttribute('variant')).to.equal('subtle')
     })
 
-    for (const variant of ['surface', 'filled', 'outlined', 'text'] as const) {
+    for (const variant of ['surface', 'filled', 'outlined', 'plain'] as const) {
       it(`reflects variant="${variant}"`, async () => {
         const el = await mount<List>(`<${LIST} variant="${variant}"></${LIST}>`)
         expect(el.variant).to.equal(variant)

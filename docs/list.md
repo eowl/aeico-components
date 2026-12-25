@@ -37,7 +37,7 @@ import 'aeico-components';
 <ae-list variant="surface">surface</ae-list>
 <ae-list variant="filled">filled</ae-list>
 <ae-list variant="outlined">outlined</ae-list>
-<ae-list variant="text">text</ae-list>
+<ae-list variant="plain">text</ae-list>
 ```
 
 ### `divided`
@@ -133,7 +133,7 @@ or another item updates the selection. The list emits a `select` event.
 
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `variant` | `'subtle' \| 'surface' \| 'filled' \| 'outlined' \| 'text'` | `'subtle'` | Visual style of the list container. |
+| `variant` | `'subtle' \| 'surface' \| 'filled' \| 'outlined' \| 'plain'` | `'subtle'` | Visual style of the list container. |
 | `divided` | `boolean` | `false` | Show dividers between adjacent items. |
 | `selectedKey` | `string` | - | Currently selected item key (single-select). |
 

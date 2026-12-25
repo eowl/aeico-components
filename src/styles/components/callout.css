@@ -36,7 +36,7 @@
   color: var(--ae-color-text-subtle);
 }
 
-:host([variant="text"]) .callout {
+:host([variant="plain"]) .callout {
   border-color: transparent;
   background: transparent;
   color: var(--ae-color-text-main);

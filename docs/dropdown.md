@@ -298,7 +298,7 @@ The panel is rendered in the browser's top layer via the Popover API (Chrome 114
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | `'default'` | Button colour theme. |
-| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'text'` | `'filled'` | Button visual style. |
+| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'plain'` | `'filled'` | Button visual style. |
 | `size` | `'3xs' \| '2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Button size. |
 | `disabled` | `boolean` | `false` | Disables the button and prevents the dropdown from opening. |
 | `placement` | `'top' \| 'top-start' \| 'top-end' \| 'bottom' \| 'bottom-start' \| 'bottom-end' \| 'right' \| 'right-start' \| 'right-end' \| 'left' \| 'left-start' \| 'left-end'` | `'bottom-start'` | Position of the floating panel. |

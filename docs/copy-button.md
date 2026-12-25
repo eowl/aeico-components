@@ -93,7 +93,7 @@ When `text` is not set, the content of the default slot is copied.
 |-----------|------|---------|-------------|
 | `text` | `string` | - | Text to copy. Falls back to the default slot content when not set. |
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | `'default'` | Button colour theme. |
-| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'text'` | `'filled'` | Button visual style. |
+| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'plain'` | `'filled'` | Button visual style. |
 | `size` | `'3xs' \| '2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Button size. |
 | `disabled` | `boolean` | `false` | Disables the copy action. |
 | `duration` | `number` | `2000` | Milliseconds to show the "copied" confirmation. |
@@ -125,7 +125,7 @@ Copy-button uses the same global `--ae-color-*` design tokens as `<ae-button>`. 
 | `--ae-color-on-solid` | Text colour for `filled` variant. |
 | `--ae-color-border` | Border colour for `outlined` variant. |
 | `--ae-color-border-hover` | Border colour on hover (`outlined`). |
-| `--ae-color-accent` | Accent colour for `surface` and `text` variants. |
+| `--ae-color-accent` | Accent colour for `surface` and `plain` variants. |
 | `--ae-color-accent-hover` | Accent colour on hover. |
 | `--ae-color-subtle` | Background for `subtle` / `surface` variants. |
 | `--ae-color-subtle-hover` | Background on hover for `subtle` / `surface` variants. |

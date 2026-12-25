@@ -42,7 +42,7 @@ import 'aeico-components';
 <ae-badge color="primary" variant="outlined">Outlined</ae-badge>
 <ae-badge color="primary" variant="surface">Faint</ae-badge>
 <ae-badge color="primary" variant="subtle">Subtle</ae-badge>
-<ae-badge color="primary" variant="text">Text</ae-badge>
+<ae-badge color="primary" variant="plain">Text</ae-badge>
 ```
 
 ### `size`
@@ -81,7 +81,7 @@ import 'aeico-components';
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | `'default'` | Semantic colour theme. |
-| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'text'` | `'filled'` | Visual style. |
+| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'plain'` | `'filled'` | Visual style. |
 | `size` | `'3xs' \| '2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Badge size. |
 | `pill` | `boolean` | `false` | Renders with fully rounded (pill-shaped) corners. |
 

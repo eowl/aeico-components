@@ -5,7 +5,7 @@ import type { IconColor } from '../icon/defines';
 import '../button/button';
 import '../icon/icon';
 
-export type IconButtonVariant = 'filled' | 'outlined' | 'subtle' | 'text';
+export type IconButtonVariant = 'filled' | 'outlined' | 'subtle' | 'plain';
 export type IconButtonSize = '3xs' | '2xs' | 'xs' | 'sm' | 'md' | 'lg';
 
 /**

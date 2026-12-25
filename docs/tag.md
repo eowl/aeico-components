@@ -128,7 +128,7 @@ import 'aeico-components';
 | `--ae-color-solid` | Background for `filled` variant. |
 | `--ae-color-on-solid` | Text colour for `filled` variant. |
 | `--ae-color-border` | Border colour for `outlined` variant. |
-| `--ae-color-accent` | Accent colour for `surface` / `text` variants. |
+| `--ae-color-accent` | Accent colour for `surface` / `plain` variants. |
 | `--tag-subtle-bg` | Background for `subtle` / `surface` variants. |
 | `--tag-subtle-color` | Text colour for `subtle` / `surface` variants. |
 | `--tag-subtle-border` | Border colour for `surface` variant. |

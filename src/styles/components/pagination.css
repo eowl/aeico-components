@@ -239,49 +239,49 @@ input[part="page-input"]:disabled {
 }
 
 /* ── Text variant (formerly link) ───────────────────────────────── */
-:host([variant='text']) button {
+:host([variant='plain']) button {
   border-color: transparent;
   background: transparent;
 }
 
-:host([variant='text']) button:hover:not(:disabled) {
+:host([variant='plain']) button:hover:not(:disabled) {
   border-color: transparent;
   background: transparent;
   color: var(--ae-color-primary);
 }
 
-:host([variant='text']) button:active:not(:disabled) {
+:host([variant='plain']) button:active:not(:disabled) {
   background: transparent;
 }
 
-:host([variant='text']) button:focus-visible {
+:host([variant='plain']) button:focus-visible {
   border-color: transparent;
 }
 
-:host([variant='text']) button.active {
+:host([variant='plain']) button.active {
   background: transparent;
   border-color: transparent;
   color: var(--ae-color-primary);
   font-weight: 600;
 }
 
-:host([variant='text']) button.active:hover:not(:disabled) {
+:host([variant='plain']) button.active:hover:not(:disabled) {
   background: transparent;
   color: var(--ae-color-primary);
 }
 
-:host([variant='text']) input[part='page-input'] {
+:host([variant='plain']) input[part='page-input'] {
   border-color: transparent;
   border-bottom-color: var(--ae-border-subtle);
   border-radius: var(--ae-border-radius, var(--ae-radius-sm));
 }
 
-:host([variant='text']) input[part='page-input']:hover:not(:disabled) {
+:host([variant='plain']) input[part='page-input']:hover:not(:disabled) {
   border-color: transparent;
   border-bottom-color: var(--ae-border-default);
 }
 
-:host([variant='text']) input[part='page-input']:focus {
+:host([variant='plain']) input[part='page-input']:focus {
   border-color: transparent;
   border-bottom-color: var(--ae-border-focus);
   box-shadow: none;
