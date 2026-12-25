@@ -1,2 +1,2 @@
 export type TabActiveIndex = number;
-export type TabVariant = 'subtle' | 'faint' | 'filled' | 'outlined' | 'text';
+export type TabVariant = 'subtle' | 'surface' | 'filled' | 'outlined' | 'plain';

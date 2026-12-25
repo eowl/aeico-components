@@ -44,7 +44,7 @@ import 'aeico-components';
 <ae-icon-button icon="settings" color="primary" variant="filled"></ae-icon-button>
 <ae-icon-button icon="settings" color="primary" variant="outlined"></ae-icon-button>
 <ae-icon-button icon="settings" color="primary" variant="subtle"></ae-icon-button>
-<ae-icon-button icon="settings" color="primary" variant="text"></ae-icon-button>
+<ae-icon-button icon="settings" color="primary" variant="plain"></ae-icon-button>
 ```
 
 ### `size`
@@ -68,7 +68,7 @@ import 'aeico-components';
 |-----------|------|---------|-------------|
 | `icon` | `string` | - | Name of the icon to display (passed to `<ae-icon>`). |
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | `'default'` | Semantic colour theme. |
-| `variant` | `'filled' \| 'outlined' \| 'subtle' \| 'text'` | `'subtle'` | Visual style. |
+| `variant` | `'filled' \| 'outlined' \| 'subtle' \| 'plain'` | `'subtle'` | Visual style. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Button and icon size. |
 | `disabled` | `boolean` | `false` | Disables the button. |
 
@@ -84,7 +84,7 @@ import 'aeico-components';
 | `--btn-solid-color-hover` | Text colour on hover (`filled`). |
 | `--btn-border` | Border colour for `outlined` variant. |
 | `--btn-border-hover` | Border colour on hover (`outlined`). |
-| `--btn-accent` | Accent colour for `faint` and `text` variants. |
+| `--btn-accent` | Accent colour for `surface` and `plain` variants. |
 | `--btn-accent-hover` | Accent colour on hover. |
-| `--btn-subtle-bg` | Background for `subtle` / `faint` variants. |
-| `--btn-subtle-bg-hover` | Background on hover for `subtle` / `faint` variants. |
+| `--btn-subtle-bg` | Background for `subtle` / `surface` variants. |
+| `--btn-subtle-bg-hover` | Background on hover for `subtle` / `surface` variants. |

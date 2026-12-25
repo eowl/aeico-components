@@ -40,9 +40,9 @@ import 'aeico-components';
 ```html
 <ae-badge color="primary" variant="filled">Filled</ae-badge>
 <ae-badge color="primary" variant="outlined">Outlined</ae-badge>
-<ae-badge color="primary" variant="faint">Faint</ae-badge>
+<ae-badge color="primary" variant="surface">Surface</ae-badge>
 <ae-badge color="primary" variant="subtle">Subtle</ae-badge>
-<ae-badge color="primary" variant="text">Text</ae-badge>
+<ae-badge color="primary" variant="plain">Text</ae-badge>
 ```
 
 ### `size`
@@ -65,12 +65,12 @@ import 'aeico-components';
 ### With icons using `start` / `end` slots
 
 ```html
-<ae-badge color="success" variant="faint">
+<ae-badge color="success" variant="surface">
   <ae-icon slot="start" name="check-circle"></ae-icon>
   Verified
 </ae-badge>
 
-<ae-badge color="primary" variant="faint">
+<ae-badge color="primary" variant="surface">
   New
   <ae-icon slot="end" name="arrow-right"></ae-icon>
 </ae-badge>
@@ -81,7 +81,7 @@ import 'aeico-components';
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | `'default'` | Semantic colour theme. |
-| `variant` | `'filled' \| 'outlined' \| 'faint' \| 'subtle' \| 'text'` | `'filled'` | Visual style. |
+| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'plain'` | `'filled'` | Visual style. |
 | `size` | `'3xs' \| '2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Badge size. |
 | `pill` | `boolean` | `false` | Renders with fully rounded (pill-shaped) corners. |
 
@@ -103,6 +103,6 @@ Badge uses the global `--ae-color-*` design tokens. Override on `<ae-badge>`:
 | `--ae-color-on-solid` | Text colour for `filled` variant. |
 | `--ae-color-border` | Border colour for `outlined` variant. |
 | `--ae-color-accent` | Accent colour (e.g. dot indicators). |
-| `--ae-color-bg-subtle` | Background for `subtle` / `faint` variants. |
-| `--ae-color-text-subtle` | Text colour for `subtle` / `faint` variants. |
-| `--ae-color-border-subtle` | Border colour for `faint` / `outlined` variants. |
+| `--ae-color-bg-subtle` | Background for `subtle` / `surface` variants. |
+| `--ae-color-text-subtle` | Text colour for `subtle` / `surface` variants. |
+| `--ae-color-border-subtle` | Border colour for `surface` / `outlined` variants. |

@@ -1,4 +1,4 @@
-export type DetailVariant = 'subtle' | 'faint' | 'filled' | 'outlined' | 'text';
+export type DetailVariant = 'subtle' | 'surface' | 'filled' | 'outlined' | 'plain';
 export type DetailIconPlacement = 'start' | 'end';
 export type DetailColor =
   | 'default'

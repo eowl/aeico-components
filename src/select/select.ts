@@ -403,7 +403,7 @@ class Select extends AeicoField<SelectOptionValue | SelectMultiValue> {
                         tags.aeTag({
                           key: `sel-${v}`,
                           color: 'default',
-                          variant: 'faint',
+                          variant: 'surface',
                           dismissible: true,
                           disabled: isDisabled,
                           textContent: lbl,

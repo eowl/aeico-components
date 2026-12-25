@@ -25,7 +25,7 @@
 }
 
 
-:host([variant="faint"]) .alert {
+:host([variant="surface"]) .alert {
   background-color: var(--ae-color-bg-subtle);
   color:            var(--ae-color-text-subtle);
   border-color:     var(--ae-color-border-subtle);

@@ -16,7 +16,7 @@ import { prop } from 'aeico';
  *
  * @example
  * ```html
- * <ae-tag color="primary" variant="faint">Label</ae-tag>
+ * <ae-tag color="primary" variant="surface">Label</ae-tag>
  * <ae-tag color="success" variant="outlined" dismissible>Removable</ae-tag>
  * <ae-tag color="danger" size="sm">
  *   <ae-icon slot="start" name="warning"></ae-icon>

@@ -50,7 +50,7 @@ Each header/footer is split into a `start` section (left) and an `end` section
 
 ```html
 <ae-card color="primary" variant="subtle">Subtle (default)</ae-card>
-<ae-card color="primary" variant="faint">Faint</ae-card>
+<ae-card color="primary" variant="surface">Surface</ae-card>
 <ae-card color="primary" variant="filled">Filled</ae-card>
 <ae-card color="primary" variant="outlined">Outlined</ae-card>
 ```
@@ -68,7 +68,7 @@ Each header/footer is split into a `start` section (left) and an `end` section
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | `'default'` | Semantic colour theme. |
-| `variant` | `'subtle' \| 'faint' \| 'filled' \| 'outlined'` | `'subtle'` | Visual style. |
+| `variant` | `'subtle' \| 'surface' \| 'filled' \| 'outlined'` | `'subtle'` | Visual style. |
 
 ## Slots
 

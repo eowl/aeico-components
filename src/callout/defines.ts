@@ -1,4 +1,4 @@
-export type CalloutVariant = 'subtle' | 'faint' | 'filled' | 'outlined' | 'text';
+export type CalloutVariant = 'subtle' | 'surface' | 'filled' | 'outlined' | 'plain';
 export type CalloutColor =
   | 'default'
   | 'primary'

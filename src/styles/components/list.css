@@ -28,7 +28,7 @@
   color: var(--ae-color-text-main);
 }
 
-:host([variant="text"]) .list {
+:host([variant="plain"]) .list {
   border-color: transparent;
   background: transparent;
   color: var(--ae-color-text-main);

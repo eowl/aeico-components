@@ -22,25 +22,25 @@
 
 :host([variant="subtle"]) .summary { background: var(--ae-color-bg-subtle); }
 
-:host([variant="faint"]) .detail {
+:host([variant="surface"]) .detail {
   border-color: var(--ae-color-border-subtle);
   background: var(--ae-color-bg-subtle);
   color: var(--ae-color-text-subtle);
 }
 
-:host([variant="faint"]) .summary { background: var(--ae-color-bg-subtle); }
+:host([variant="surface"]) .summary { background: var(--ae-color-bg-subtle); }
 
-:host([variant="text"]) .detail {
+:host([variant="plain"]) .detail {
   border-color: transparent;
   background: transparent;
   color: var(--ae-color-text-main);
 }
 
-:host([variant="text"]) .summary {
+:host([variant="plain"]) .summary {
   background: transparent;
 }
 
-:host([variant="text"]) .label {
+:host([variant="plain"]) .label {
   color: var(--ae-color-accent);
 }
 

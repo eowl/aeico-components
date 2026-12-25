@@ -74,7 +74,7 @@ describe('Tag', () => {
   })
 
   describe('variant prop', () => {
-    const variants = ['filled', 'outlined', 'faint', 'subtle', 'text'] as const
+    const variants = ['filled', 'outlined', 'surface', 'subtle', 'plain'] as const
 
     for (const variant of variants) {
       it(`reflects variant="${variant}"`, async () => {

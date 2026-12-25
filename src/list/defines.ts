@@ -1,4 +1,4 @@
-export type ListVariant = 'subtle' | 'faint' | 'filled' | 'outlined' | 'text';
+export type ListVariant = 'subtle' | 'surface' | 'filled' | 'outlined' | 'plain';
 
 export interface ListSelectDetail {
   key: string;

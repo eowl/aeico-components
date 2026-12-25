@@ -49,10 +49,10 @@ The header text follows the colour emphasis token (`--ae-color-text-subtle`); bo
 
 ```html
 <ae-callout color="primary" variant="subtle">Subtle</ae-callout>
-<ae-callout color="primary" variant="faint">Faint</ae-callout>
+<ae-callout color="primary" variant="surface">Surface</ae-callout>
 <ae-callout color="primary">Filled (default)</ae-callout>
 <ae-callout color="primary" variant="outlined">Outlined</ae-callout>
-<ae-callout color="primary" variant="text">Text</ae-callout>
+<ae-callout color="primary" variant="plain">Text</ae-callout>
 ```
 
 ### `accent`
@@ -85,7 +85,7 @@ When no `icon` slot is used, an icon can be placed inline in the header instead.
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | `'default'` | Semantic colour theme. |
-| `variant` | `'subtle' \| 'faint' \| 'filled' \| 'outlined' \| 'text'` | `'filled'` | Visual style. |
+| `variant` | `'subtle' \| 'surface' \| 'filled' \| 'outlined' \| 'plain'` | `'filled'` | Visual style. |
 | `accent` | `boolean` | `false` | Shows a thick left border in the theme colour. |
 
 ## Slots

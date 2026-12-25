@@ -156,7 +156,7 @@ The sub-element mode works with the `pagination` slot and `expand()` the same wa
     </ae-table-row>
   </ae-table-body>
   <ae-pagination slot="pagination" mode="simple" total="3" page-size="2"></ae-pagination>
-  <ae-button slot="header-end" variant="text" onclick="document.getElementById('users').expand()">Expand</ae-button>
+  <ae-button slot="header-end" variant="plain" onclick="document.getElementById('users').expand()">Expand</ae-button>
 </ae-table>
 ```
 
@@ -170,7 +170,7 @@ The table does not render any expand button itself; add your own action button i
 
 ```html
 <ae-table id="t" bordered label="Users">
-  <ae-button slot="header-end" variant="text"
+  <ae-button slot="header-end" variant="plain"
     onclick="document.getElementById('t').expand()">
     <ae-icon name="maximize"></ae-icon>
   </ae-button>

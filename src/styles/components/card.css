@@ -10,7 +10,7 @@
   overflow: hidden;
 }
 
-:host([variant="faint"]) .card {
+:host([variant="surface"]) .card {
   border-color: var(--ae-color-border-subtle);
   background: var(--ae-color-bg-subtle);
   color: var(--ae-color-text-subtle);
@@ -32,7 +32,7 @@
   color: var(--ae-color-text-subtle);
 }
 
-:host([variant="text"]) .card {
+:host([variant="plain"]) .card {
   border-color: transparent;
   background: transparent;
   color: var(--ae-color-text-main);
@@ -75,11 +75,11 @@
   border-top: 1px solid var(--ae-color-border-subtle);
 }
 
-:host([variant="faint"][has-header]) .header {
+:host([variant="surface"][has-header]) .header {
   border-bottom-color: var(--ae-color-border-subtle);
 }
 
-:host([variant="faint"][has-footer]) .footer {
+:host([variant="surface"][has-footer]) .footer {
   border-top-color: var(--ae-color-border-subtle);
 }
 
@@ -107,12 +107,12 @@
   border-top-color: var(--ae-color-border-subtle);
 }
 
-:host([variant="text"][has-header]) .header {
+:host([variant="plain"][has-header]) .header {
   border-bottom-color: transparent;
   color: var(--ae-color-accent);
 }
 
-:host([variant="text"][has-footer]) .footer {
+:host([variant="plain"][has-footer]) .footer {
   border-top-color: transparent;
   color: var(--ae-color-accent);
 }

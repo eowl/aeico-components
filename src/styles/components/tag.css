@@ -28,7 +28,7 @@
   color:        var(--ae-color-accent);
 }
 
-:host([variant="faint"]) .tag {
+:host([variant="surface"]) .tag {
   background:   var(--ae-color-bg-subtle);
   border-color: var(--ae-color-border-subtle);
   color:        var(--ae-color-text-subtle);
@@ -40,12 +40,17 @@
   color:        var(--ae-color-text-subtle);
 }
 
-:host([variant="text"]) .tag {
+:host([variant="plain"]) .tag {
   background:   transparent;
   border-color: transparent;
   color:        var(--ae-color-accent);
   padding-left:  0;
   padding-right: 0;
+}
+
+:host([variant="plain"]) .tag:hover {
+  background: var(--ae-color-subtle);
+  color:      var(--ae-color-accent-hover);
 }
 
 

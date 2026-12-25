@@ -102,27 +102,27 @@ a[aria-disabled='true'] {
   background: var(--ae-color-subtle-hover);
 }
 
-:host([variant="faint"]) button,
-:host([variant="faint"]) a {
+:host([variant="surface"]) button,
+:host([variant="surface"]) a {
   background:   var(--ae-color-subtle);
   border-color: var(--ae-color-border);
   color:        var(--ae-color-accent);
 }
 
-:host([variant="faint"]) button:hover:not(:disabled),
-:host([variant="faint"]) a:hover:not([aria-disabled='true']) {
+:host([variant="surface"]) button:hover:not(:disabled),
+:host([variant="surface"]) a:hover:not([aria-disabled='true']) {
   background:   var(--ae-color-subtle-hover);
   border-color: var(--ae-color-border-hover);
   color:        var(--ae-color-accent-hover);
 }
 
-:host([variant="faint"]) button:active:not(:disabled),
-:host([variant="faint"]) a:active:not([aria-disabled='true']) {
+:host([variant="surface"]) button:active:not(:disabled),
+:host([variant="surface"]) a:active:not([aria-disabled='true']) {
   background: var(--ae-color-subtle-hover);
 }
 
-:host([variant="text"]) button,
-:host([variant="text"]) a {
+:host([variant="plain"]) button,
+:host([variant="plain"]) a {
   background:   transparent;
   border-color: transparent;
   color:        var(--ae-color-accent);
@@ -131,14 +131,14 @@ a[aria-disabled='true'] {
   padding-right: 4px;
 }
 
-:host([variant="text"]) button:hover:not(:disabled),
-:host([variant="text"]) a:hover:not([aria-disabled='true']) {
+:host([variant="plain"]) button:hover:not(:disabled),
+:host([variant="plain"]) a:hover:not([aria-disabled='true']) {
   background: var(--ae-color-subtle);
   color:      var(--ae-color-accent-hover);
 }
 
-:host([variant="text"]) button:active:not(:disabled),
-:host([variant="text"]) a:active:not([aria-disabled='true']) {
+:host([variant="plain"]) button:active:not(:disabled),
+:host([variant="plain"]) a:active:not([aria-disabled='true']) {
   background: var(--ae-color-subtle-hover);
 }
 

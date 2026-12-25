@@ -24,7 +24,7 @@ import 'aeico-components';
   <p>Are you sure you want to delete this item? This action cannot be undone.</p>
   <div slot="footer">
     <ae-button color="danger" onclick="document.querySelector('#dlg').close()">Delete</ae-button>
-    <ae-button variant="text" data-close>Cancel</ae-button>
+    <ae-button variant="plain" data-close>Cancel</ae-button>
   </div>
 </ae-dialog>
 
@@ -95,7 +95,7 @@ import 'aeico-components';
   Body content.
   <div slot="footer">
     <ae-button color="primary" data-close>OK</ae-button>
-    <ae-button variant="text"  data-close>Cancel</ae-button>
+    <ae-button variant="plain"  data-close>Cancel</ae-button>
   </div>
 </ae-dialog>
 ```
