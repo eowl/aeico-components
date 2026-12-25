@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){if(localStorage.getItem("aeico-demo-theme")==="dark")document.documentElement.setAttribute("color-mode","dark")})()</script>
+  <title>Variant Compare - Aeico Components</title>
+  <link rel="stylesheet" href="../demo.css">
+  <script type="module" src="../shared.ts"></script>
+</head>
+<body>
+  <div class="content">
+    <div class="section">
+      <h2>Variant Compare: ae-button vs ae-copy-button</h2>
+
+      <div class="demo-group">
+        <label>subtle</label>
+        <div class="demo-row">
+          <ae-button variant="subtle">Button</ae-button>
+          <ae-copy-button variant="subtle" text="Copy">Copy</ae-copy-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <label>surface</label>
+        <div class="demo-row">
+          <ae-button variant="surface">Button</ae-button>
+          <ae-copy-button variant="surface" text="Copy">Copy</ae-copy-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <label>text</label>
+        <div class="demo-row">
+          <ae-button variant="text">Button</ae-button>
+          <ae-copy-button variant="text" text="Copy">Copy</ae-copy-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <label>outlined</label>
+        <div class="demo-row">
+          <ae-button variant="outlined">Button</ae-button>
+          <ae-copy-button variant="outlined" text="Copy">Copy</ae-copy-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <label>filled (default)</label>
+        <div class="demo-row">
+          <ae-button>Button</ae-button>
+          <ae-copy-button text="Copy">Copy</ae-copy-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <label>colors (subtle)</label>
+        <div class="demo-row">
+          <ae-button variant="subtle" color="primary">Button</ae-button>
+          <ae-copy-button variant="subtle" color="primary" text="Copy">Copy</ae-copy-button>
+          <ae-button variant="subtle" color="success">Button</ae-button>
+          <ae-copy-button variant="subtle" color="success" text="Copy">Copy</ae-copy-button>
+          <ae-button variant="subtle" color="danger">Button</ae-button>
+          <ae-copy-button variant="subtle" color="danger" text="Copy">Copy</ae-copy-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
