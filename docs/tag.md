@@ -37,7 +37,7 @@ import 'aeico-components';
 ```html
 <ae-tag color="primary" variant="filled">Filled</ae-tag>
 <ae-tag color="primary" variant="outlined">Outlined</ae-tag>
-<ae-tag color="primary" variant="faint">Faint</ae-tag>
+<ae-tag color="primary" variant="surface">Faint</ae-tag>
 <ae-tag color="primary" variant="subtle">Subtle</ae-tag>
 ```
 
@@ -72,12 +72,12 @@ import 'aeico-components';
 ### With `start` / `end` slots
 
 ```html
-<ae-tag color="primary" variant="faint">
+<ae-tag color="primary" variant="surface">
   <ae-icon slot="start" name="user"></ae-icon>
   Alice
 </ae-tag>
 
-<ae-tag color="success" variant="faint">
+<ae-tag color="success" variant="surface">
   Deployed
   <ae-icon slot="end" name="check"></ae-icon>
 </ae-tag>
@@ -101,7 +101,7 @@ import 'aeico-components';
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | `'default'` | Semantic colour theme. |
-| `variant` | `'filled' \| 'outlined' \| 'faint' \| 'subtle'` | `'filled'` | Visual style. |
+| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle'` | `'filled'` | Visual style. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Tag size. |
 | `pill` | `boolean` | `false` | Fully rounded (pill-shaped) corners. |
 | `dismissible` | `boolean` | `false` | Shows a dismiss (×) button. |
@@ -128,10 +128,10 @@ import 'aeico-components';
 | `--ae-color-solid` | Background for `filled` variant. |
 | `--ae-color-on-solid` | Text colour for `filled` variant. |
 | `--ae-color-border` | Border colour for `outlined` variant. |
-| `--ae-color-accent` | Accent colour for `faint` / `text` variants. |
-| `--tag-subtle-bg` | Background for `subtle` / `faint` variants. |
-| `--tag-subtle-color` | Text colour for `subtle` / `faint` variants. |
-| `--tag-subtle-border` | Border colour for `faint` variant. |
+| `--ae-color-accent` | Accent colour for `surface` / `text` variants. |
+| `--tag-subtle-bg` | Background for `subtle` / `surface` variants. |
+| `--tag-subtle-color` | Text colour for `subtle` / `surface` variants. |
+| `--tag-subtle-border` | Border colour for `surface` variant. |
 
 ## CSS Parts
 

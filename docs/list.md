@@ -34,7 +34,7 @@ import 'aeico-components';
 
 ```html
 <ae-list variant="subtle">subtle (default)</ae-list>
-<ae-list variant="faint">faint</ae-list>
+<ae-list variant="surface">surface</ae-list>
 <ae-list variant="filled">filled</ae-list>
 <ae-list variant="outlined">outlined</ae-list>
 <ae-list variant="text">text</ae-list>
@@ -133,7 +133,7 @@ or another item updates the selection. The list emits a `select` event.
 
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `variant` | `'subtle' \| 'faint' \| 'filled' \| 'outlined' \| 'text'` | `'subtle'` | Visual style of the list container. |
+| `variant` | `'subtle' \| 'surface' \| 'filled' \| 'outlined' \| 'text'` | `'subtle'` | Visual style of the list container. |
 | `divided` | `boolean` | `false` | Show dividers between adjacent items. |
 | `selectedKey` | `string` | - | Currently selected item key (single-select). |
 

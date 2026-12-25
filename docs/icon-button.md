@@ -84,7 +84,7 @@ import 'aeico-components';
 | `--btn-solid-color-hover` | Text colour on hover (`filled`). |
 | `--btn-border` | Border colour for `outlined` variant. |
 | `--btn-border-hover` | Border colour on hover (`outlined`). |
-| `--btn-accent` | Accent colour for `faint` and `text` variants. |
+| `--btn-accent` | Accent colour for `surface` and `text` variants. |
 | `--btn-accent-hover` | Accent colour on hover. |
-| `--btn-subtle-bg` | Background for `subtle` / `faint` variants. |
-| `--btn-subtle-bg-hover` | Background on hover for `subtle` / `faint` variants. |
+| `--btn-subtle-bg` | Background for `subtle` / `surface` variants. |
+| `--btn-subtle-bg-hover` | Background on hover for `subtle` / `surface` variants. |

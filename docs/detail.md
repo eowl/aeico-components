@@ -46,7 +46,7 @@ import 'aeico-components';
 
 ```html
 <ae-detail summary="Subtle"   color="primary" variant="subtle">...</ae-detail>
-<ae-detail summary="Faint"    color="primary" variant="faint">...</ae-detail>
+<ae-detail summary="Faint"    color="primary" variant="surface">...</ae-detail>
 <ae-detail summary="Filled"   color="primary" variant="filled">...</ae-detail>
 <ae-detail summary="Outlined" color="primary" variant="outlined">...</ae-detail>
 ```
@@ -93,7 +93,7 @@ import 'aeico-components';
 |-----------|------|---------|-------------|
 | `summary` | `string` | - | Text label shown in the toggle bar. |
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | - | Semantic colour theme. |
-| `variant` | `'subtle' \| 'faint' \| 'filled' \| 'outlined'` | `'subtle'` | Visual style. |
+| `variant` | `'subtle' \| 'surface' \| 'filled' \| 'outlined'` | `'subtle'` | Visual style. |
 | `disabled` | `boolean` | `false` | Prevents the panel from being toggled. |
 
 ## Slots

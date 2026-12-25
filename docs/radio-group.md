@@ -120,7 +120,7 @@ Slot-based `<ae-radio>` elements are merged with the `options` prop.
 | `options` | `string[] \| Array<{ value: string, label: string, disabled?: boolean }>` | - | Options to render. Can be a JSON string in HTML or a JS array. |
 | `mode` | `'default' \| 'button' \| 'button-group'` | `'default'` | Display mode: classic radio, individual buttons, or segmented control. |
 | `color` | `'default' \| 'primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'light' \| 'dark'` | `'default'` | Selected item colour (for `button` and `button-group` modes). |
-| `variant` | `'filled' \| 'outlined' \| 'faint' \| 'subtle' \| 'text'` | `'filled'` | Selected item style (for `button` and `button-group` modes). |
+| `variant` | `'filled' \| 'outlined' \| 'surface' \| 'subtle' \| 'text'` | `'filled'` | Selected item style (for `button` and `button-group` modes). |
 | `size` | `'3xs' \| '2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Button size (for `button` and `button-group` modes). |
 | `allowEmpty` | `boolean` | `false` | Allows clicking the selected item to deselect it. |
 
@@ -147,8 +147,8 @@ Colour tokens (derived from the global `--ae-color-*` tokens, overridable on `<a
 | `--ae-color-solid` | Background for the selected button. |
 | `--ae-color-on-solid` | Text colour for selected button. |
 | `--ae-color-border` | Border colour for `outlined` variant. |
-| `--ae-color-accent` | Accent colour for `faint` / `text` variants. |
-| `--ae-color-subtle` | Background for `subtle` / `faint` variants. |
+| `--ae-color-accent` | Accent colour for `surface` / `text` variants. |
+| `--ae-color-subtle` | Background for `subtle` / `surface` variants. |
 
 Layout tokens (component-specific):
 
