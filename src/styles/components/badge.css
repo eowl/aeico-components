@@ -50,6 +50,11 @@
   padding-right: 0;
 }
 
+:host([variant="plain"]) .badge:hover {
+  background: var(--ae-color-subtle);
+  color:      var(--ae-color-accent-hover);
+}
+
 :host([pill]) .badge {
   border-radius: var(--ae-radius-pill);
 }

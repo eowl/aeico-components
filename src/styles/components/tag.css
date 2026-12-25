@@ -48,6 +48,11 @@
   padding-right: 0;
 }
 
+:host([variant="plain"]) .tag:hover {
+  background: var(--ae-color-subtle);
+  color:      var(--ae-color-accent-hover);
+}
+
 
 :host([pill]) .tag { border-radius: var(--ae-radius-pill); }
 
