@@ -35,6 +35,23 @@
   max-height: var(--ae-table-max-height, 60vh);
 }
 
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -20px -20px 0;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--ae-border-subtle);
+}
+
+.dialog-header .header-label {
+  margin-right: auto;
+}
+
+.dialog-header + .table-wrap.dialog-table-wrap {
+  margin-top: 0;
+}
+
 .table-wrap.dialog-table-wrap {
   max-height: var(--ae-dialog-table-max-height, calc(94vh - 140px));
   overflow: auto;
