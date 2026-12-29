@@ -13,20 +13,8 @@
   width: 100%;
 }
 
-:host([block]) ::slotted(ae-button),
-:host([block]) ::slotted(ae-dropdown-button),
-:host([block]) ::slotted(ae-copy-button) {
+:host([block]) ::slotted(ae-button) {
   flex: 1;
-}
-
-:host([vertical]) ::slotted(ae-dropdown-button),
-:host([vertical]) ::slotted(ae-copy-button) {
-  width: 100%;
-}
-
-:host([vertical]) ::slotted(ae-copy-button),
-:host([block]) ::slotted(ae-copy-button) {
-  --_copy-btn-width: 100%;
 }
 
 :host([compact]) {
@@ -35,12 +23,9 @@
   --ae-button-border-color: rgba(0, 0, 0, 0.15);
 }
 
+/* Raise hovered/focused button so its border shows above neighbours */
 :host([compact]) ::slotted(ae-button:hover),
-:host([compact]) ::slotted(ae-button:focus-within),
-:host([compact]) ::slotted(ae-dropdown-button:hover),
-:host([compact]) ::slotted(ae-dropdown-button:focus-within),
-:host([compact]) ::slotted(ae-copy-button:hover),
-:host([compact]) ::slotted(ae-copy-button:focus-within) {
+:host([compact]) ::slotted(ae-button:focus-within) {
   position: relative;
   z-index: 1;
 }

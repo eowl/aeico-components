@@ -11,20 +11,10 @@
   --dropdown-padding: 0.25rem 0;
 }
 
-ae-dropdown {
-  vertical-align: top;
-  width: 100%;
-}
-
 .trigger-wrapper {
   display: flex;
   align-items: stretch;
   height: 100%;
-}
-
-.trigger-wrapper > ::slotted(*) {
-  flex: 1;
-  width: 100%;
 }
 
 .trigger-label {

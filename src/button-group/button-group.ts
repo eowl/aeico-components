@@ -5,7 +5,6 @@ import AeicoComponent from '../aeico-component';
 import { html, prop } from 'aeico';
 import type { ButtonColor, ButtonVariant, ButtonSize } from '../button';
 import Button from '../button/button';
-import CopyButton from '../copy-button/copy-button';
 import DropdownButton from '../dropdown/dropdown-button';
 
 /**
@@ -85,16 +84,14 @@ class ButtonGroup extends AeicoComponent {
     });
   }
 
-  private _getButtons(): Array<Button | DropdownButton | CopyButton> {
+  private _getButtons(): Array<Button | DropdownButton> {
     if (!this.slotEl) return [];
 
     return (
-      this.slotEl.assignedElements({
-        flatten: true,
-      }) as Array<Button | DropdownButton | CopyButton>
+      this.slotEl.assignedElements({ flatten: true }) as Array<Button | DropdownButton>
     ).filter((el) => {
       const tag = el.tagName.toLowerCase();
-      return tag === 'ae-button' || tag === 'ae-dropdown-button' || tag === 'ae-copy-button';
+      return tag === 'ae-button' || tag === 'ae-dropdown-button';
     });
   }
 
@@ -103,14 +100,9 @@ class ButtonGroup extends AeicoComponent {
     const isSmall = this.size === 'xs' || this.size === 'sm';
     const r = isSmall ? 'var(--ae-radius-xs)' : 'var(--ae-radius-sm)';
 
-    buttons.forEach((btn: Button | DropdownButton | CopyButton, i) => {
-      if (btn instanceof CopyButton) {
-        if (this.variant && this.variant !== 'filled') btn.variant = this.variant;
-        btn.color = this.color;
-      } else {
-        btn.variant = this.variant;
-        btn.color = this.color;
-      }
+    buttons.forEach((btn: Button | DropdownButton, i) => {
+      btn.variant = this.variant;
+      btn.color = this.color;
       btn.size = this.size;
 
       if (this.disabled) {
