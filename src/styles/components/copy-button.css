@@ -2,6 +2,11 @@
   display: inline-block;
 }
 
+ae-tooltip {
+  display: block;
+  width: 100%;
+}
+
 button {
   display: inline-flex;
   align-items: center;
@@ -20,14 +25,14 @@ button {
   padding: 0.429em 0.571em;
   font-size: 1em;
   line-height: 1.5;
-  border-radius: var(--ae-border-radius, var(--ae-radius-sm));
+  border-radius: var(--ae-border-radius, var(--_btn-r-tl, var(--ae-radius-sm)) var(--_btn-r-tr, var(--ae-radius-sm)) var(--_btn-r-br, var(--ae-radius-sm)) var(--_btn-r-bl, var(--ae-radius-sm)));
   height: var(--ae-control-height, var(--ae-control-height-md));
-  width: var(--ae-control-height, var(--ae-control-height-md));
+  width: var(--_copy-btn-width, var(--ae-control-height, var(--ae-control-height-md)));
   box-sizing: border-box;
   min-width: unset;
 
   background:  var(--ae-color-solid);
-  border: 1px solid var(--ae-color-solid);
+  border: 1px solid var(--ae-button-border-color, var(--ae-color-solid));
   color:       var(--ae-color-on-solid);
 }
 
@@ -47,6 +52,9 @@ button:disabled {
   cursor: not-allowed;
 }
 
+:host([size="xs"]) button,
+:host([size="sm"]) button { border-radius: var(--ae-border-radius, var(--_btn-r-tl, var(--ae-radius-xs)) var(--_btn-r-tr, var(--ae-radius-xs)) var(--_btn-r-br, var(--ae-radius-xs)) var(--_btn-r-bl, var(--ae-radius-xs))); }
+
 slot { display: none; }
 
 :host([has-content]) .icon-copy,
@@ -59,7 +67,7 @@ slot { display: none; }
 }
 
 :host([has-content]) button {
-  width: auto;
+  width: var(--_copy-btn-width, auto);
 }
 
 .icon-copy,
