@@ -68,6 +68,7 @@ function toText(value: unknown): string {
  * header, after the label text (e.g. a toolbar or subtitle). Requires `bordered`.
  * @slot header-end - Content projected into the right section of the wrapped ae-card
  * header, next to the expand button (e.g. download/copy action buttons). Requires `bordered`.
+ * Cloned into the expand dialog header as well.
  * @slot footer-start - Content projected into the left section of the wrapped ae-card footer. Requires `bordered`.
  * @slot footer-end - Content projected into the right section of the wrapped ae-card footer. Requires `bordered`.
  *
@@ -412,7 +413,9 @@ class Table extends AeicoComponent {
         if (this._hasSubElements) {
           const cellNode = row.cells[colIndex];
           if (cellNode) {
-            tags.node(cellNode);
+            // Clone instead of moving: tags.node() moves the node out of the
+            // light DOM, which would leave it empty for the expand dialog.
+            tags.node(cellNode.cloneNode(true));
           }
           return;
         }
@@ -538,6 +541,41 @@ class Table extends AeicoComponent {
     });
   }
 
+  /** Renders clones of the user's header-start / header-end slot content. */
+  private _renderHeaderSlotClones(slotName: string): void {
+    for (const el of this.querySelectorAll(`:scope > [slot="${slotName}"]`)) {
+      const clone = el.cloneNode(true) as HTMLElement;
+      // Expand buttons are meaningless inside the expand dialog itself.
+      for (const btn of clone.querySelectorAll<HTMLElement>('[onclick*="expand("]')) {
+        btn.remove();
+      }
+      if (clone instanceof HTMLElement && clone.matches('[onclick*="expand("]')) {
+        continue;
+      }
+      tags.node(clone);
+    }
+  }
+
+  private _renderExpandHeader(): void {
+    const hasHeaderContent =
+      this.label !== '' ||
+      !!this.querySelector(':scope > [slot="header-start"], :scope > [slot="header-end"]');
+    if (!hasHeaderContent) return;
+    const { div } = tags;
+    div({ key: 'expand-header', part: 'dialog-header', className: 'dialog-header' }, () => {
+      if (this.label !== '') {
+        tags.span({
+          key: 'expand-label',
+          part: 'label',
+          className: 'header-label',
+          textContent: this.label,
+        });
+      }
+      this._renderHeaderSlotClones('header-start');
+      this._renderHeaderSlotClones('header-end');
+    });
+  }
+
   private _renderExpandDialog(): void {
     if (this._dialogRendered !== true) return;
     const { aeDialog, div, table, thead, tbody, tr } = tags;
@@ -545,12 +583,12 @@ class Table extends AeicoComponent {
       {
         key: 'expand-dialog',
         part: 'dialog',
-        label: this.label || '',
         width: '94vw',
         height: '94vh',
         'body-layout': 'flex-column',
       },
       () => {
+        this._renderExpandHeader();
         div(
           { key: 'expand-wrap', part: 'table-wrap', className: 'table-wrap dialog-table-wrap' },
           () => {
