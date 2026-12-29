@@ -80,27 +80,41 @@
       </div>
 
       <div class="demo-group">
-        <label>Sub-element markup with pagination and expand()</label>
+        <label>Sub-element markup with pagination, expand() and custom cell content (copy-button)</label>
         <ae-table bordered id="sub-elements-paged" label="Users">
           <ae-table-head>
             <ae-table-head-cell column="name" sortable>Name</ae-table-head-cell>
             <ae-table-head-cell column="role">Role</ae-table-head-cell>
+            <ae-table-head-cell column="email">Email</ae-table-head-cell>
           </ae-table-head>
           <ae-table-body>
             <ae-table-row>
               <ae-table-cell><a href="#alice">Alice</a></ae-table-cell>
               <ae-table-cell><ae-badge color="success">Admin</ae-badge></ae-table-cell>
+              <ae-table-cell>
+                <span style="margin-right: 0.5em;">alice@example.com</span>
+                <ae-copy-button value="alice@example.com" size="xs"></ae-copy-button>
+              </ae-table-cell>
             </ae-table-row>
             <ae-table-row>
               <ae-table-cell>Bob</ae-table-cell>
               <ae-table-cell><ae-badge>Editor</ae-badge></ae-table-cell>
+              <ae-table-cell>
+                <span style="margin-right: 0.5em;">bob@example.com</span>
+                <ae-copy-button value="bob@example.com" size="xs"></ae-copy-button>
+              </ae-table-cell>
             </ae-table-row>
             <ae-table-row>
               <ae-table-cell>Carol</ae-table-cell>
               <ae-table-cell><ae-badge color="warning">Viewer</ae-badge></ae-table-cell>
+              <ae-table-cell>
+                <span style="margin-right: 0.5em;">carol@example.com</span>
+                <ae-copy-button value="carol@example.com" size="xs"></ae-copy-button>
+              </ae-table-cell>
             </ae-table-row>
           </ae-table-body>
           <ae-pagination slot="pagination" mode="simple" total="3" page-size="2"></ae-pagination>
+          <ae-button slot="header-end" size="sm" onclick="console.log('refresh clicked')">Refresh</ae-button>
           <ae-button slot="header-end" variant="plain" onclick="document.getElementById('sub-elements-paged').expand()">Expand</ae-button>
         </ae-table>
       </div>
