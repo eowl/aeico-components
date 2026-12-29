@@ -412,7 +412,9 @@ class Table extends AeicoComponent {
         if (this._hasSubElements) {
           const cellNode = row.cells[colIndex];
           if (cellNode) {
-            tags.node(cellNode);
+            // Clone instead of moving: tags.node() moves the node out of the
+            // light DOM, which would leave it empty for the expand dialog.
+            tags.node(cellNode.cloneNode(true));
           }
           return;
         }
