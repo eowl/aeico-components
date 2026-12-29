@@ -559,9 +559,7 @@ class Table extends AeicoComponent {
   private _renderExpandHeader(): void {
     const hasHeaderContent =
       this.label !== '' ||
-      !!this.querySelector(
-        ':scope > [slot="header-start"], :scope > [slot="header-end"]',
-      );
+      !!this.querySelector(':scope > [slot="header-start"], :scope > [slot="header-end"]');
     if (!hasHeaderContent) return;
     const { div } = tags;
     div({ key: 'expand-header', part: 'dialog-header', className: 'dialog-header' }, () => {
