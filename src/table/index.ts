@@ -11,4 +11,6 @@ export type {
   SortOrder,
   TableSortDetail,
   TablePageDetail,
+  TableSearchDetail,
+  TableSearchFn,
 } from './defines';

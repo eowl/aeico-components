@@ -66,6 +66,10 @@
   font-weight: 600;
 }
 
+.header-search {
+  width: var(--ae-table-search-width, 200px);
+}
+
 ae-dialog[part='dialog'] .table-footer {
   border-top: 1px solid var(--ae-border-subtle);
   margin: 0;
