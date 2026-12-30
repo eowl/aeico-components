@@ -549,4 +549,106 @@ describe('Table', () => {
       await settle()
     })
   })
+
+  describe('search slot', () => {
+    async function mountSearchable(
+      html = `
+        <${TAG_NAME} bordered>
+          <ae-text-input slot="search" clearable placeholder="Search..."></ae-text-input>
+        </${TAG_NAME}>
+      `,
+    ): Promise<Table> {
+      const el = await mount<Table>(html)
+      el.columns = columns
+      el.rows = data
+      await settle()
+      return el
+    }
+
+    async function type(el: Table, query: string) {
+      const ti = el.querySelector('[slot="search"]')!
+      const input = ti.shadowRoot!.querySelector('input') as HTMLInputElement
+      input.value = query
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await new Promise((r) => setTimeout(r, 400))
+      await settle()
+    }
+
+    it('projects the slotted search input into the card header', async () => {
+      const el = await mountSearchable()
+      const card = el.shadowRoot!.querySelector('ae-card')!
+      expect(card.hasAttribute('has-header')).to.be.true
+      const searchSlot = el.shadowRoot!.querySelector('slot[name="search"]') as HTMLSlotElement
+      expect(searchSlot.assignedElements({ flatten: true }).length).to.equal(1)
+    })
+
+    it('filters rows with the default fuzzy match', async () => {
+      const el = await mountSearchable()
+      await type(el, 'ali')
+      expect(embeddedRows(el)).to.equal(1)
+      expect(el.shadowRoot!.querySelector('tbody tr td')!.textContent).to.equal('Alice')
+    })
+
+    it('restores all rows when cleared', async () => {
+      const el = await mountSearchable()
+      await type(el, 'bob')
+      expect(embeddedRows(el)).to.equal(1)
+      await type(el, '')
+      expect(embeddedRows(el)).to.equal(3)
+    })
+
+    it('supports a custom searchFn', async () => {
+      const el = await mountSearchable()
+      el.searchFn = (query, row) => String(row.age) === query
+      await settle()
+      await type(el, '25')
+      expect(embeddedRows(el)).to.equal(1)
+      expect(el.shadowRoot!.querySelector('tbody tr td')!.textContent).to.equal('Alice')
+    })
+
+    it('emits debounced search-change events', async () => {
+      const el = await mountSearchable()
+      const events: CustomEvent[] = []
+      el.addEventListener('search-change', (e) => events.push(e as CustomEvent))
+      await type(el, 'ali')
+      expect(events.length).to.equal(1)
+      expect(events[0].detail).to.eql({ query: 'ali' })
+    })
+
+    it('resets the page to 1 when searching', async () => {
+      const el = await mount<Table>(`
+        <${TAG_NAME} bordered>
+          <ae-text-input slot="search"></ae-text-input>
+          <ae-pagination slot="pagination" mode="simple" total="12" page-size="5"></ae-pagination>
+        </${TAG_NAME}>
+      `)
+      el.columns = columns
+      el.rows = bigData
+      await settle()
+      const pag = el.querySelector('ae-pagination')!
+      ;(pag.shadowRoot!.querySelector('[part="next"]') as HTMLButtonElement).click()
+      await settle()
+      expect(embeddedRows(el)).to.equal(5)
+      await type(el, 'User 1')
+      expect(embeddedRows(el)).to.be.lessThan(5)
+      expect((el as any)._page).to.equal(1)
+    })
+
+    it('applies the search to the expand dialog', async () => {
+      const el = await mountSearchable()
+      await type(el, 'bob')
+      await el.expand()
+      await settle()
+      const dialog = dialogOf(el)
+      expect(dialog.querySelectorAll('.table-wrap tbody tr').length).to.equal(1)
+      dialog.close()
+      await settle()
+    })
+
+    it('no header renders without a search slot', async () => {
+      const el = await mountWithData()
+      const card = el.shadowRoot!.querySelector('ae-card')!
+      expect(card.hasAttribute('has-header')).to.be.false
+    })
+  })
 })
