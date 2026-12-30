@@ -127,6 +127,17 @@
       </div>
 
       <div class="demo-group">
+        <label>search slot - client-side filtering with your own input (i18n stays yours)</label>
+        <ae-table id="searchable" bordered label="Users">
+          <ae-text-input slot="search" size="sm" clearable placeholder="Search..."></ae-text-input>
+          <ae-button slot="header-end" size="sm" onclick="console.log('refresh clicked')">Refresh</ae-button>
+          <ae-button slot="header-end" size="sm" variant="plain" onclick="document.getElementById('searchable').expand()">Expand</ae-button>
+          <ae-pagination slot="pagination" mode="simple" total="7" page-size="4"></ae-pagination>
+        </ae-table>
+        <div id="searchable-log" style="color: var(--ae-color-text-muted); font-size: 0.85em;"></div>
+      </div>
+
+      <div class="demo-group">
         <label>expandable via expand() - wide &amp; large table: many columns overflow in page view, dialog shows everything</label>
         <ae-table id="expandable" bordered label="Users (48 rows x 10 columns)">
           <ae-button slot="header-end" size="sm" onclick="document.getElementById('expandable').expand()">Expand</ae-button>
@@ -188,6 +199,21 @@
     const labeled = document.getElementById('labeled');
     labeled.columns = columns;
     labeled.rows = data;
+
+    // Search slot: your own input, i18n stays in your hands; the table wires
+    // its events and applies the query client-side (debounced).
+    const searchable = document.getElementById('searchable');
+    searchable.columns = columns;
+    searchable.rows = data;
+    // searchFn is a JS-only property: custom match. Comment out to use
+    // the default fuzzy match over all fields.
+    searchable.searchFn = (query, row) =>
+      row.name.toLowerCase().includes(query.toLowerCase()) ||
+      row.role.toLowerCase().startsWith(query.toLowerCase());
+    const searchLog = document.getElementById('searchable-log');
+    searchable.addEventListener('search-change', (e) => {
+      searchLog.textContent = `search-change -> query: "${e.detail.query}"`;
+    });
 
     // Sub-element markup mode: cells are declared in light DOM with rich
     // content (links, badges); the table renders them through its shadow path.
