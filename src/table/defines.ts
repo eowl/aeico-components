@@ -22,3 +22,9 @@ export interface TablePageDetail {
   page: number;
   pageSize: number | null;
 }
+
+export interface TableSearchDetail {
+  query: string;
+}
+
+export type TableSearchFn = (query: string, row: Record<string, unknown>) => boolean;

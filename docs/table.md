@@ -183,6 +183,27 @@ const table = document.querySelector('ae-table');
 await table.expand();
 ```
 
+### Search (`search` slot)
+
+Place an input (e.g. an ae-text-input) in the `search` slot to enable client-side filtering. The table listens to its `change`, `input` and `clear` events, applies the query with a 300ms debounce, resets the page to 1, and shares the filtered result with the `expand()` dialog. Placeholder and other UI details stay under your control, so i18n is not the table's concern.
+
+```html
+<ae-table bordered
+  .columns="${[{ key: 'name', label: 'Name' }, { key: 'age', label: 'Age' }]}"
+  .rows="${rows}">
+  <ae-text-input slot="search" clearable placeholder="Search..."></ae-text-input>
+  <ae-icon-button slot="header-end" icon="download" aria-label="Download"></ae-icon-button>
+</ae-table>
+```
+
+Provide a custom match callback via the `searchFn` JS property (attributes only carry strings, so functions must be set from JS, like `columns`):
+
+```js
+table.searchFn = (query, row) => row.status === query;
+```
+
+Listen to `search-change` to refetch data in server-side scenarios.
+
 ### `label` - table title in the card header
 
 Renders the text in the wrapped card's header. The header (and its content) only renders when `label` is set or the `header` slot has content; otherwise no header row appears.
@@ -214,6 +235,7 @@ By default the table is wrapped in an ae-card. Set `bordered="false"` to render 
 | `sortField` | `string` | `''` | Current sort field key. |
 | `sortOrder` | `'asc' \| 'desc' \| ''` | `''` | Current sort direction. |
 | `bordered` | `boolean` | `false` | Wraps the table in an ae-card. |
+| `searchFn` | `(query: string, row) => boolean` | - | Custom search match callback. Defaults to a fuzzy match over all row fields. JS property only. |
 | `label` | `string` | - | Table title text rendered in the card header. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | - | Size variant. |
 
@@ -230,6 +252,7 @@ By default the table is wrapped in an ae-card. Set `bordered="false"` to render 
 | (default) | Native table markup when `rows` is not set. |
 | `pagination` | Pagination element (e.g. ae-pagination). Its `total`/`pageSize` drive the table's data slicing; its `change` and `page-size-change` events update the internal page state. |
 | `header-start` | Left section of the wrapped ae-card header, after the label text (requires `bordered`). |
+| `search` | Search input (e.g. ae-text-input). The table wires its `change`/`input`/`clear` events to client-side filtering (debounced, resets page). Requires `bordered`. |
 | `header-end` | Right section of the wrapped ae-card header. Place your action buttons here (e.g. an expand button calling `expand()`, download, copy). (requires `bordered`). |
 | `footer-start` | Left section of the wrapped ae-card footer (requires `bordered`). |
 | `footer-end` | Right section of the wrapped ae-card footer (requires `bordered`). |
@@ -240,6 +263,7 @@ By default the table is wrapped in an ae-card. Set `bordered="false"` to render 
 |-------|--------|-------------|
 | `sort-change` | `{ field: string, order: 'asc' \| 'desc' \| '' }` | Fired when the sort field or order changes. |
 | `page-change` | `{ page: number, pageSize: number \| null }` | Fired when the page or page size changes (`pageSize` is `null` for "all"). |
+| `search-change` | `{ query: string }` | Fired after the debounced search query changes. |
 | `expand` | `{ target }` | Fired when the expand dialog opens. |
 
 ## CSS Parts

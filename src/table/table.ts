@@ -4,13 +4,14 @@ import AeicoComponent from '../aeico-component';
 import styleVariables from '../styles/variables.css';
 import sizeCSS from '../styles/size.css';
 import tableStyle from '../styles/components/table.css';
-import type { TableColumn, SortOrder, TableColumnAlign } from './defines';
+import type { TableColumn, SortOrder, TableColumnAlign, TableSearchFn } from './defines';
 import { getInternalName } from '../utils/icon';
 import '../icon/icon';
 import '../pagination';
 import '../button';
 import '../card';
 import '../dialog';
+import '../text-input';
 import './table-head';
 import './table-body';
 import './table-row';
@@ -47,6 +48,8 @@ function toText(value: unknown): string {
  * @prop {string} sortField - Current sort field key.
  * @prop {'asc'|'desc'|''} sortOrder - Current sort direction. Empty string means unsorted.
  * @prop {boolean} bordered - When true (default) the table is wrapped in an ae-card.
+ * @prop {Function} searchFn - Custom match callback `(query, row) => boolean`.
+ * Defaults to a case-insensitive fuzzy match over all row fields. Set via JS property.
  *
  * @method expand - Opens a near-fullscreen dialog with its own pagination bar (page-size
  * picker, default 25 rows per page) over the full sorted dataset. Renders lazily on
@@ -58,6 +61,8 @@ function toText(value: unknown): string {
  * (`pageSize` is null for "all"). The table keeps pagination state internally; listen to
  * this event to refetch data in server-side scenarios (set `total` on the slotted
  * pagination so the page count is computed from the full dataset).
+ * @event {CustomEvent<TableSearchDetail>} search-change - Fired after the debounced search
+ * query changes. Listen to refetch data in server-side scenarios.
  * @event {CustomEvent} expand - Fired when the expand dialog opens.
  *
  * @slot - Native table markup (used when data is not set).
@@ -66,6 +71,11 @@ function toText(value: unknown): string {
  * internal page state, and a `page-change` event is emitted.
  * @slot header-start - Content projected into the left section of the wrapped ae-card
  * header, after the label text (e.g. a toolbar or subtitle). Requires `bordered`.
+ * @slot search - Search input (e.g. an ae-text-input). The table listens to its `change`
+ * and `input` events, applies the query client-side (debounced 300ms, resets the page
+ * to 1) and shares the filtered result with the expand dialog. Placeholder and other
+ * UI details stay under the user's control, so i18n is not the table's concern.
+ * Requires `bordered`.
  * @slot header-end - Content projected into the right section of the wrapped ae-card
  * header, next to the expand button (e.g. download/copy action buttons). Requires `bordered`.
  * Cloned into the expand dialog header as well.
@@ -119,8 +129,14 @@ class Table extends AeicoComponent {
   @prop({ type: Boolean })
   accessor bordered: boolean = true;
 
+  @prop({ type: Object })
+  accessor searchFn: TableSearchFn | undefined;
+
   private _page = 1;
   private _pageSize: number | null = 10;
+  private _searchQuery = '';
+  private _searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private _hasSlotSearch = false;
   private _hasSlotPagination = false;
   private _slotObserver: MutationObserver | null = null;
   private _hasSubElements = false;
@@ -131,6 +147,9 @@ class Table extends AeicoComponent {
     super.connectedCallback();
     this.addEventListener('change', this._onSlottedPaginationEvent);
     this.addEventListener('page-size-change', this._onSlottedPaginationEvent);
+    this.addEventListener('change', this._onSlottedSearchEvent);
+    this.addEventListener('input', this._onSlottedSearchEvent);
+    this.addEventListener('clear', this._onSlottedSearchEvent);
     this._slotObserver = new MutationObserver(() => this._refreshLightDom());
     this._slotObserver.observe(this, { childList: true });
     this._refreshLightDom();
@@ -140,18 +159,39 @@ class Table extends AeicoComponent {
     super.disconnectedCallback();
     this.removeEventListener('change', this._onSlottedPaginationEvent);
     this.removeEventListener('page-size-change', this._onSlottedPaginationEvent);
+    this.removeEventListener('change', this._onSlottedSearchEvent);
+    this.removeEventListener('input', this._onSlottedSearchEvent);
+    this.removeEventListener('clear', this._onSlottedSearchEvent);
     this._slotObserver?.disconnect();
     this._slotObserver = null;
+    if (this._searchTimer) {
+      clearTimeout(this._searchTimer);
+      this._searchTimer = null;
+    }
   }
 
-  /** Re-checks light DOM state: pagination slot presence and sub-element mode. */
+  private get _filteredRows(): TableData[] {
+    const query = this._searchQuery.trim();
+    if (!this._hasSlotSearch || !query) return this.rows;
+    if (this.searchFn) return this.rows.filter((row) => this.searchFn!(query, row));
+    const lower = query.toLowerCase();
+
+    return this.rows.filter((row) =>
+      Object.values(row).some((v) => toText(v).toLowerCase().includes(lower)),
+    );
+  }
+
   private _refreshLightDom(): void {
     const el = this.querySelector(':scope > [slot="pagination"]');
     const pagChanged = (el != null) !== this._hasSlotPagination;
     if (pagChanged) this._hasSlotPagination = el != null;
 
+    const searchEl = this.querySelector(':scope > [slot="search"]');
+    const searchChanged = (searchEl != null) !== this._hasSlotSearch;
+    if (searchChanged) this._hasSlotSearch = searchEl != null;
+
     const subChanged = this._collectSubElements();
-    if (pagChanged || subChanged) this.update();
+    if (pagChanged || searchChanged || subChanged) this.update();
   }
 
   private _collectSubElements(): boolean {
@@ -206,7 +246,7 @@ class Table extends AeicoComponent {
   private get _rowCount(): number {
     if (this._hasSubElements) return this._subRows.length;
 
-    return this.rows.length;
+    return this._filteredRows.length;
   }
 
   private get _pageCount(): number {
@@ -217,7 +257,8 @@ class Table extends AeicoComponent {
   }
 
   private get _sortedData(): TableData[] {
-    const { rows, sortField, sortOrder } = this;
+    const rows = this._filteredRows;
+    const { sortField, sortOrder } = this;
     if (!sortField || !sortOrder || !rows.length) return rows;
     const sorted = [...rows].sort((a, b) => {
       const av = a[sortField];
@@ -259,7 +300,8 @@ class Table extends AeicoComponent {
       return sortOrder === 'desc' ? sorted.reverse() : sorted;
     }
 
-    const { rows, sortField, sortOrder } = this;
+    const { sortField, sortOrder } = this;
+    const rows = this._filteredRows;
     if (!sortField || !sortOrder || !rows.length) {
       return rows.map((row) => ({ data: row, cells: [] as (HTMLElement | null)[] }));
     }
@@ -328,6 +370,32 @@ class Table extends AeicoComponent {
     this.update();
     this.emit('page-change', { detail: { page: 1, pageSize: size } });
   }
+
+  private _onSlottedSearchEvent = (e: Event): void => {
+    const target = e.target as HTMLElement;
+    if (target.getAttribute?.('slot') !== 'search') return;
+    if (this._searchTimer) clearTimeout(this._searchTimer);
+    this._searchTimer = setTimeout(
+      () => {
+        this._searchTimer = null;
+        const raw =
+          e.type === 'clear'
+            ? ''
+            : String(
+                (e as CustomEvent<{ value?: string }>).detail?.value ??
+                  (target as unknown as { value?: string }).value ??
+                  '',
+              );
+        const query = raw.trim();
+        if (query === this._searchQuery) return;
+        this._searchQuery = query;
+        this._page = 1;
+        this.update();
+        this.emit('search-change', { detail: { query } });
+      },
+      e.type === 'input' ? 300 : 0,
+    );
+  };
 
   private _onSlottedPaginationEvent = (e: Event): void => {
     const target = e.target;
@@ -413,15 +481,15 @@ class Table extends AeicoComponent {
         if (this._hasSubElements) {
           const cellNode = row.cells[colIndex];
           if (cellNode) {
-            // Clone instead of moving: tags.node() moves the node out of the
-            // light DOM, which would leave it empty for the expand dialog.
             tags.node(cellNode.cloneNode(true));
           }
+
           return;
         }
         const value = row.data?.[column.key];
         if (column.render && row.data) {
           column.render(value, row.data, tags);
+
           return;
         }
         tags.span({ textContent: toText(value) });
@@ -541,11 +609,9 @@ class Table extends AeicoComponent {
     });
   }
 
-  /** Renders clones of the user's header-start / header-end slot content. */
   private _renderHeaderSlotClones(slotName: string): void {
     for (const el of this.querySelectorAll(`:scope > [slot="${slotName}"]`)) {
       const clone = el.cloneNode(true) as HTMLElement;
-      // Expand buttons are meaningless inside the expand dialog itself.
       for (const btn of clone.querySelectorAll<HTMLElement>('[onclick*="expand("]')) {
         btn.remove();
       }
@@ -692,13 +758,18 @@ class Table extends AeicoComponent {
 
   protected render() {
     const hasData = this.rows.length > 0 || this._hasSubElements;
+    const hasSearchSlot = !!this.querySelector(':scope > [slot="search"]');
     const hasHeaderContent =
+      hasSearchSlot ||
       this.label !== '' ||
       !!this.querySelector(':scope > [slot="header-start"], :scope > [slot="header-end"]');
 
     return html(({ div, slot, span }) => {
       if (this.bordered) {
         tags.aeCard({ key: 'card', part: 'card', variant: 'outlined' }, () => {
+          if (hasSearchSlot) {
+            slot({ key: 'search-slot', name: 'search', slot: 'header-end' });
+          }
           if (hasHeaderContent) {
             span({
               key: 'label',
