@@ -693,7 +693,6 @@ class Table extends AeicoComponent {
         part: 'dialog',
         width: '94vw',
         height: '94vh',
-        'body-layout': 'flex-column',
       },
       () => {
         this._renderExpandHeader();
@@ -728,7 +727,7 @@ class Table extends AeicoComponent {
         );
 
         if (this._hasSlotPagination && !this._hasSubElements) {
-          div({ key: 'expand-footer', className: 'table-footer with-rule' }, () => {
+          div({ key: 'expand-footer', className: 'table-footer' }, () => {
             const slotted = this.querySelector(':scope > [slot="pagination"]');
             const slottedPag = slotted as unknown as {
               summary?: boolean;
