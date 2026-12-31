@@ -633,10 +633,38 @@ class Table extends AeicoComponent {
     }
   }
 
+  private _dialogSearchClones: (HTMLElement & { _aeSearchSource?: Element })[] = [];
+
+  private _renderExpandSearchClones(): void {
+    const { div } = tags;
+    const sources = [...this.querySelectorAll(':scope > [slot="search"]')];
+
+    this._dialogSearchClones = this._dialogSearchClones.filter(
+      (clone): clone is HTMLElement & { _aeSearchSource?: Element } =>
+        clone._aeSearchSource != null && sources.includes(clone._aeSearchSource),
+    );
+    for (const el of sources) {
+      let clone = this._dialogSearchClones.find((c) => c._aeSearchSource === el);
+      if (!clone) {
+        clone = el.cloneNode(true) as HTMLElement & { _aeSearchSource?: Element };
+        clone._aeSearchSource = el;
+        this._dialogSearchClones.push(clone);
+      }
+      const value = this._searchQuery;
+      (clone as unknown as { value?: string }).value = value;
+      const node = clone;
+      div({ className: 'header-search' }, () => {
+        tags.node(node);
+      });
+    }
+  }
+
   private _renderExpandHeader(): void {
     const hasHeaderContent =
       this.label !== '' ||
-      !!this.querySelector(':scope > [slot="header-start"], :scope > [slot="header-end"]');
+      !!this.querySelector(
+        ':scope > [slot="search"], :scope > [slot="header-start"], :scope > [slot="header-end"]',
+      );
     if (!hasHeaderContent) return;
     const { div } = tags;
     div({ key: 'expand-header', part: 'dialog-header', className: 'dialog-header' }, () => {
@@ -649,7 +677,10 @@ class Table extends AeicoComponent {
         });
       }
       this._renderHeaderSlotClones('header-start');
-      this._renderHeaderSlotClones('header-end');
+      div({ key: 'expand-actions', className: 'dialog-actions' }, () => {
+        this._renderExpandSearchClones();
+        this._renderHeaderSlotClones('header-end');
+      });
     });
   }
 
