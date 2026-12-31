@@ -73,9 +73,11 @@ function toText(value: unknown): string {
  * header, after the label text (e.g. a toolbar or subtitle). Requires `bordered`.
  * @slot search - Search input (e.g. an ae-text-input). The table listens to its `change`
  * and `input` events, applies the query client-side (debounced 300ms, resets the page
- * to 1) and shares the filtered result with the expand dialog. Placeholder and other
- * UI details stay under the user's control, so i18n is not the table's concern.
- * Requires `bordered`.
+ * to 1) and shares the filtered result with the expand dialog. In data mode matching
+ * uses `searchFn` or a default fuzzy match over row fields; in sub-element mode it
+ * matches against the text content of the row cells (`searchFn` is not supported).
+ * Placeholder and other UI details stay under the user's control, so i18n is not the
+ * table's concern. Requires `bordered`.
  * @slot header-end - Content projected into the right section of the wrapped ae-card
  * header, next to the expand button (e.g. download/copy action buttons). Requires `bordered`.
  * Cloned into the expand dialog header as well.
@@ -243,8 +245,17 @@ class Table extends AeicoComponent {
     return rows;
   }
 
+  private get _filteredSubRows(): NormalizedRow[] {
+    const query = this._searchQuery.trim().toLowerCase();
+    if (!this._hasSlotSearch || !query) return this._subRows;
+
+    return this._subRows.filter((row) =>
+      row.cells.some((cell) => (cell?.textContent ?? '').toLowerCase().includes(query)),
+    );
+  }
+
   private get _rowCount(): number {
-    if (this._hasSubElements) return this._subRows.length;
+    if (this._hasSubElements) return this._filteredSubRows.length;
 
     return this._filteredRows.length;
   }
@@ -283,7 +294,7 @@ class Table extends AeicoComponent {
   private get _normalizedRows(): NormalizedRow[] {
     if (this._hasSubElements) {
       const { sortField, sortOrder } = this;
-      const rows = this._subRows;
+      const rows = this._filteredSubRows;
       if (!sortField || !sortOrder || !rows.length) return rows;
       const colIndex = this._effectiveColumns.findIndex((c) => c.key === sortField);
       if (colIndex < 0) return rows;
@@ -372,7 +383,7 @@ class Table extends AeicoComponent {
   }
 
   private _onSlottedSearchEvent = (e: Event): void => {
-    const target = e.target as HTMLElement;
+    const target = (e.composedPath()[0] ?? e.target) as HTMLElement;
     if (target.getAttribute?.('slot') !== 'search') return;
     if (this._searchTimer) clearTimeout(this._searchTimer);
     this._searchTimer = setTimeout(
@@ -622,10 +633,38 @@ class Table extends AeicoComponent {
     }
   }
 
+  private _dialogSearchClones: (HTMLElement & { _aeSearchSource?: Element })[] = [];
+
+  private _renderExpandSearchClones(): void {
+    const { div } = tags;
+    const sources = [...this.querySelectorAll(':scope > [slot="search"]')];
+
+    this._dialogSearchClones = this._dialogSearchClones.filter(
+      (clone): clone is HTMLElement & { _aeSearchSource?: Element } =>
+        clone._aeSearchSource != null && sources.includes(clone._aeSearchSource),
+    );
+    for (const el of sources) {
+      let clone = this._dialogSearchClones.find((c) => c._aeSearchSource === el);
+      if (!clone) {
+        clone = el.cloneNode(true) as HTMLElement & { _aeSearchSource?: Element };
+        clone._aeSearchSource = el;
+        this._dialogSearchClones.push(clone);
+      }
+      const value = this._searchQuery;
+      (clone as unknown as { value?: string }).value = value;
+      const node = clone;
+      div({ className: 'header-search' }, () => {
+        tags.node(node);
+      });
+    }
+  }
+
   private _renderExpandHeader(): void {
     const hasHeaderContent =
       this.label !== '' ||
-      !!this.querySelector(':scope > [slot="header-start"], :scope > [slot="header-end"]');
+      !!this.querySelector(
+        ':scope > [slot="search"], :scope > [slot="header-start"], :scope > [slot="header-end"]',
+      );
     if (!hasHeaderContent) return;
     const { div } = tags;
     div({ key: 'expand-header', part: 'dialog-header', className: 'dialog-header' }, () => {
@@ -638,7 +677,10 @@ class Table extends AeicoComponent {
         });
       }
       this._renderHeaderSlotClones('header-start');
-      this._renderHeaderSlotClones('header-end');
+      div({ key: 'expand-actions', className: 'dialog-actions' }, () => {
+        this._renderExpandSearchClones();
+        this._renderHeaderSlotClones('header-end');
+      });
     });
   }
 
@@ -651,7 +693,6 @@ class Table extends AeicoComponent {
         part: 'dialog',
         width: '94vw',
         height: '94vh',
-        'body-layout': 'flex-column',
       },
       () => {
         this._renderExpandHeader();
@@ -686,7 +727,7 @@ class Table extends AeicoComponent {
         );
 
         if (this._hasSlotPagination && !this._hasSubElements) {
-          div({ key: 'expand-footer', className: 'table-footer with-rule' }, () => {
+          div({ key: 'expand-footer', className: 'table-footer' }, () => {
             const slotted = this.querySelector(':scope > [slot="pagination"]');
             const slottedPag = slotted as unknown as {
               summary?: boolean;

@@ -82,6 +82,7 @@
       <div class="demo-group">
         <label>Sub-element markup with pagination, expand() and custom cell content (copy-button)</label>
         <ae-table bordered id="sub-elements-paged" label="Users">
+          <ae-text-input slot="search" size="sm" clearable placeholder="Search..."></ae-text-input>
           <ae-table-head>
             <ae-table-head-cell column="name" sortable>Name</ae-table-head-cell>
             <ae-table-head-cell column="role">Role</ae-table-head-cell>
@@ -140,6 +141,7 @@
       <div class="demo-group">
         <label>expandable via expand() - wide &amp; large table: many columns overflow in page view, dialog shows everything</label>
         <ae-table id="expandable" bordered label="Users (48 rows x 10 columns)">
+          <ae-text-input slot="search" size="sm" clearable placeholder="Search..."></ae-text-input>
           <ae-button slot="header-end" size="sm" onclick="document.getElementById('expandable').expand()">Expand</ae-button>
           <ae-pagination slot="pagination" mode="input" total="24" page-size="10"></ae-pagination>
         </ae-table>
