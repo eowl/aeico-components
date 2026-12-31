@@ -21,7 +21,7 @@ a {
   padding: 0.429em 1.071em;
   font-size: 1em;
   line-height: 1.5;
-  border-radius: var(--ae-border-radius, var(--_btn-r-tl, var(--ae-radius-sm)) var(--_btn-r-tr, var(--ae-radius-sm)) var(--_btn-r-br, var(--ae-radius-sm)) var(--_btn-r-bl, var(--ae-radius-sm)));
+  border-radius: var(--_btn-r-tl, var(--ae-border-radius, var(--ae-radius-sm))) var(--_btn-r-tr, var(--ae-border-radius, var(--ae-radius-sm))) var(--_btn-r-br, var(--ae-border-radius, var(--ae-radius-sm))) var(--_btn-r-bl, var(--ae-border-radius, var(--ae-radius-sm)));
   min-width: 4.571em;
   height: var(--ae-control-height, var(--ae-control-height-md));
   width: 100%;
@@ -59,9 +59,9 @@ a[aria-disabled='true'] {
 }
 
 :host([size="xs"]) button,
-:host([size="xs"]) a { border-radius: var(--ae-border-radius, var(--_btn-r-tl, var(--ae-radius-xs)) var(--_btn-r-tr, var(--ae-radius-xs)) var(--_btn-r-br, var(--ae-radius-xs)) var(--_btn-r-bl, var(--ae-radius-xs))); }
+:host([size="xs"]) a { border-radius: var(--_btn-r-tl, var(--ae-border-radius, var(--ae-radius-xs))) var(--_btn-r-tr, var(--ae-border-radius, var(--ae-radius-xs))) var(--_btn-r-br, var(--ae-border-radius, var(--ae-radius-xs))) var(--_btn-r-bl, var(--ae-border-radius, var(--ae-radius-xs))); }
 :host([size="sm"]) button,
-:host([size="sm"]) a { border-radius: var(--ae-border-radius, var(--_btn-r-tl, var(--ae-radius-xs)) var(--_btn-r-tr, var(--ae-radius-xs)) var(--_btn-r-br, var(--ae-radius-xs)) var(--_btn-r-bl, var(--ae-radius-xs))); }
+:host([size="sm"]) a { border-radius: var(--_btn-r-tl, var(--ae-border-radius, var(--ae-radius-xs))) var(--_btn-r-tr, var(--ae-border-radius, var(--ae-radius-xs))) var(--_btn-r-br, var(--ae-border-radius, var(--ae-radius-xs))) var(--_btn-r-bl, var(--ae-border-radius, var(--ae-radius-xs))); }
 
 /* --- Variants --- */
 

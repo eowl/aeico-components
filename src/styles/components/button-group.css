@@ -31,7 +31,6 @@
 
 :host([compact]) {
   gap: 0;
-  --ae-border-radius: initial;
   --ae-button-border-color: rgba(0, 0, 0, 0.15);
 }
 

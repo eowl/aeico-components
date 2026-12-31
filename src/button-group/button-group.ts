@@ -101,7 +101,9 @@ class ButtonGroup extends AeicoComponent {
   private _syncChildren() {
     const buttons = this._getButtons();
     const isSmall = this.size === 'xs' || this.size === 'sm';
-    const r = isSmall ? 'var(--ae-radius-xs)' : 'var(--ae-radius-sm)';
+    const r = isSmall
+      ? 'var(--ae-border-radius, var(--ae-radius-xs))'
+      : 'var(--ae-border-radius, var(--ae-radius-sm))';
 
     buttons.forEach((btn: Button | DropdownButton | CopyButton, i) => {
       if (btn instanceof CopyButton) {
